@@ -52,6 +52,28 @@ try {
   const { count: profiles } = await admin.from("profiles").select("*", { count: "exact", head: true });
   if (!profiles) throw new Error("Create your own admin account first (README step 'Create your login'), then run this test.");
 
+  // --- catalog guard: nothing in `public` is ever open to logged-out visitors ---
+  if (process.env.DATABASE_URL) {
+    const { default: postgres } = await import("postgres");
+    const db = postgres(process.env.DATABASE_URL, { max: 1, prepare: false, onnotice: () => {} });
+    const noRls = await db`
+      select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity`;
+    check("Every table has Row Level Security on", noRls.length === 0, noRls.map((r) => r.relname).join(", "));
+    const anonTables = await db`
+      select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind in ('r','v','m')
+        and (has_table_privilege('anon', c.oid, 'select') or has_table_privilege('anon', c.oid, 'insert')
+          or has_table_privilege('anon', c.oid, 'update') or has_table_privilege('anon', c.oid, 'delete'))`;
+    check("No table is readable or writable by logged-out visitors", anonTables.length === 0, anonTables.map((r) => r.relname).join(", "));
+    const anonFns = await db`
+      select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public' and p.prorettype <> 'trigger'::regtype
+        and has_function_privilege('anon', p.oid, 'execute')`;
+    check("No database function is callable by logged-out visitors", anonFns.length === 0, anonFns.map((r) => r.proname).join(", "));
+    await db.end();
+  }
+
   // --- setup -------------------------------------------------------------
   const adm = await makeUser("admin", { invited: true, role: "admin" });
   const mem = await makeUser("member", { invited: true });
@@ -86,8 +108,10 @@ try {
   const { data: sp } = await s.client.from("profiles").select("*");
   check("Uninvited user sees no other people", (sp ?? []).every((p) => p.id === stranger.id), `${sp?.length ?? 0} row(s), own only`);
   check("Uninvited user sees no projects/leads", (await count(s.client, "projects")) <= 0 && (await count(s.client, "leads")) <= 0);
-  const { error: sIns } = await s.client.from("leads").insert({ project_id: pA!.id, stage_id: st("Outreach"), company_name: "Hack" });
-  check("Uninvited user cannot add leads", !!sIns, sIns?.message ?? "");
+  const { error: sIns } = await s.client
+    .from("leads")
+    .insert({ project_id: pA!.id, stage_id: st("Outreach"), company_name: "Hack", owner_id: null });
+  check("Uninvited user cannot add leads (blocked by row security)", !!sIns && /row-level security/i.test(sIns.message), sIns?.message ?? "");
 
   // --- member isolation ----------------------------------------------------
   const { data: memProjects } = await m.client.from("projects").select("id");

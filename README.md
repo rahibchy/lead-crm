@@ -22,6 +22,15 @@ A simple, fast CRM for tracking B2B leads across several projects. Free to run: 
    - **Site URL**: `http://localhost:3000` (change to your Vercel address after deploying).
    - **Redirect URLs** → **Add URL**: `http://localhost:3000/**` (add `https://YOUR-APP.vercel.app/**` after deploying).
 
+3. **Authentication → Emails → Reset Password** (template): so reset links work even when you open the email on a different device (e.g. requested on the laptop, opened on the phone), replace the link in the message body with:
+
+   ```
+   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/account
+   ```
+
+   For example the line `<p><a href="{{ .ConfirmationURL }}">Reset Password</a></p>` becomes
+   `<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/account">Reset Password</a></p>` → **Save**.
+
 ## 3. Create your own login (you become the Admin)
 
 **Authentication → Users → Add user → Create new user**: your email + a password, tick **Auto Confirm User** → **Create user**.
