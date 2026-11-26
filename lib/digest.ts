@@ -74,25 +74,30 @@ export async function runDigest({ force = false }: { force?: boolean } = {}): Pr
       continue;
     }
 
-    // Claim today's digest for this person (prevents duplicates if the job runs twice).
-    // `claimedNow` = this run created the record, so only this run may remove it after a failure.
-    const { data: claimed } = await db
-      .from("digest_log")
-      .upsert({ user_id: person.id, digest_date: today, item_count: items.length }, { onConflict: "user_id,digest_date", ignoreDuplicates: true })
-      .select("user_id");
-    const claimedNow = Boolean(claimed?.length);
-    if (!claimedNow && !force) {
-      report.skipped.push({ email: person.email, reason: "already sent today" });
-      continue;
+    // Already emailed today? (The 08:10 retry run skips people the 08:00 run reached.)
+    if (!force) {
+      const { data: done } = await db
+        .from("digest_log")
+        .select("user_id")
+        .eq("user_id", person.id)
+        .eq("digest_date", today)
+        .maybeSingle();
+      if (done) {
+        report.skipped.push({ email: person.email, reason: "already sent today" });
+        continue;
+      }
     }
 
+    // Record the send only AFTER it succeeded: if the run is cut off (e.g. Cloudflare's CPU limit)
+    // before or during sending, the 08:10 retry still emails this person. A cut-off between sending
+    // and recording could cause a duplicate, which is far better than a missed digest.
     try {
       const mail = renderDigest(person.full_name || person.email, items, today, site);
       const result = await sendEmail({ to: person.email, ...mail });
       if (!result.ok) throw new Error(result.error);
       report.sent.push({ email: person.email, items: items.length, id: result.id });
+      await db.from("digest_log").upsert({ user_id: person.id, digest_date: today, item_count: items.length, sent_at: new Date().toISOString() });
     } catch (e) {
-      if (claimedNow) await db.from("digest_log").delete().eq("user_id", person.id).eq("digest_date", today); // allow a retry
       report.failed.push({ email: person.email, error: (e as Error).message });
     }
   }

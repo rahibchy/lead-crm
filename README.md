@@ -127,7 +127,7 @@ npm run cf:deploy
 
 ## 5. The 08:00 daily email
 
-Supabase's built-in scheduler calls Trellis every day at **08:00 Asia/Dhaka** (02:00 UTC). Each person gets at most one email per day, listing up to 15 overdue and 15 due-today follow-ups, with a link to the rest. Its address and secret are stored encrypted in Supabase Vault. If the address ever changes, run:
+Supabase's built-in scheduler calls Trellis every day at **08:00 Asia/Dhaka** (02:00 UTC) and again at **08:10** as a retry. A digest is recorded only after it was actually sent, so the retry emails exactly the people the 08:00 run missed (for example if Cloudflare refused that request), and nobody gets two. Each email lists up to 15 overdue and 15 due-today follow-ups, with a link to the rest. Its address and secret are stored encrypted in Supabase Vault. If the address ever changes, run:
 
 ```powershell
 npm run cf:build -- https://NEW-ADDRESS
@@ -143,7 +143,7 @@ To test it any time: **Settings → Team → Send digest now**.
 
 ## If you see "Error 1102"
 
-Trellis runs on Cloudflare's **free Workers plan**, which allows **10 ms of processing per page view**. Trellis normally uses 25–120 ms per page. Cloudflare tolerates most overruns, but during a burst of heavy use it can refuse a page with an error screen saying **"Error 1102: Worker exceeded resource limits"** (inside the app it may just show **"This page couldn't load"**). In live testing with 200 leads, 2 of 109 page loads were refused, both during a deliberately fast burst; a reload worked straight away.
+Trellis runs on Cloudflare's **free Workers plan**, which allows **10 ms of processing per page view**. Trellis normally uses 25–120 ms per page. Cloudflare tolerates most overruns, but during a burst of heavy use it can refuse a page with an error screen saying **"Error 1102: Worker exceeded resource limits"** (inside the app it may just show **"This page couldn't load"**). In live testing (about 210 requests, almost all over 10 ms), Cloudflare refused 2 requests: one page (the 200-lead list) and its tab-icon request, both in the same second during a deliberately fast burst. A reload worked straight away. The 08:00 email has its own retry at 08:10.
 
 **If it happens once in a while:** reload the page. Nothing is lost; saving a lead never goes through this limit.
 

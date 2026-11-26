@@ -12,8 +12,8 @@ function authorised(header: string | null) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-// Called daily at 08:00 Asia/Dhaka by Supabase (pg_cron) and, as a backup, by Vercel Cron.
-// Both send "Authorization: Bearer <CRON_SECRET>". Each person gets at most one digest per day.
+// Called daily at 08:00 and 08:10 (retry) Asia/Dhaka by Supabase (pg_cron).
+// It sends "Authorization: Bearer <CRON_SECRET>". Each person gets at most one digest per day.
 // Always answers 200 with a report (sent / skipped / failed per person).
 async function handle(request: NextRequest) {
   if (!authorised(request.headers.get("authorization"))) {
