@@ -114,3 +114,14 @@ export async function setProjects(userId: string, projectIds: string[]): Promise
   revalidatePath("/settings/team");
   return { message: "Projects updated." };
 }
+
+/** Runs the daily digest right now (admins only), ignoring "already sent today". */
+export async function sendDigestNow(): Promise<FormState> {
+  await requireAdmin();
+  const { runDigest } = await import("@/lib/digest");
+  const r = await runDigest({ force: true });
+  if (r.failed.length) return { error: `Sending failed: ${r.failed.map((f) => `${f.email}: ${f.error}`).join("; ")}` };
+  const sent = r.sent.map((s) => `${s.email} (${s.items} follow-up${s.items === 1 ? "" : "s"})`).join(", ");
+  const skipped = r.skipped.length ? ` Skipped: ${r.skipped.map((s) => `${s.email} (${s.reason})`).join(", ")}.` : "";
+  return { message: sent ? `Digest sent to ${sent}.${skipped}` : `No digest sent: nobody has follow-ups due.${skipped}` };
+}

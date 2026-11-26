@@ -6,7 +6,7 @@ import { signIn, type FormState } from "../actions";
 
 const notices: Record<string, string> = {
   removed: "Your access has been removed. Ask your admin if this is a mistake.",
-  "link-expired": "That link has expired or was already used. Request a new one.",
+  "link-expired": "That reset link didn't work. It expires after an hour, can be used once, and must be opened in the same browser where you asked for it. Request a new one below.",
 };
 
 export function LoginForm() {

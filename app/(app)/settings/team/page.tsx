@@ -4,6 +4,7 @@ import { Card } from "@/components/ui";
 import Loading from "../../loading";
 import { AddTeammateForm } from "./add-teammate-form";
 import { TeamList } from "./team-list";
+import { DigestButton } from "./digest-button";
 
 export const metadata = { title: "Team" };
 
@@ -40,6 +41,9 @@ async function Team() {
         <AddTeammateForm projects={projects ?? []} />
       </Card>
       <TeamList me={userId} profiles={profiles ?? []} projects={projects ?? []} membership={membership} />
+      <Card className="p-5">
+        <DigestButton recipients={process.env.DIGEST_RECIPIENTS === "all" ? "all" : "admins"} />
+      </Card>
     </>
   );
 }

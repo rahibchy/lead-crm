@@ -48,7 +48,7 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
   // Same answer whether or not the account exists.
   return {
     message:
-      "If that email has an account, a reset link is on its way. Teammates: if nothing arrives within a few minutes, ask your admin to set a new password for you.",
+      "If that email belongs to the workspace owner, a reset link is on its way. Open it on this same device and browser. Teammates: ask your admin to set a new password for you (Team page).",
   };
 }
 
