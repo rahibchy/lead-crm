@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { requireAdmin } from "@/lib/auth";
 import { getProjectBundle } from "@/lib/data";
 import { Card } from "@/components/ui";

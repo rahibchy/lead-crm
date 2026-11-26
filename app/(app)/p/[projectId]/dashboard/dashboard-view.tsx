@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useMemo, useState } from "react";
 import type { Stage } from "@/lib/database.types";
 import { formatMoney } from "@/lib/format";

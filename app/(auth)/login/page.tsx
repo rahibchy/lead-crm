@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Card } from "@/components/ui";
 import { LoginForm } from "./login-form";
 

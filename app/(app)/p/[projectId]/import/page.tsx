@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { getWorkspace } from "@/lib/workspace";
 import Loading from "../../../loading";
 import { ImportWizard } from "./import-wizard";

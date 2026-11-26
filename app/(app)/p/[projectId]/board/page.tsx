@@ -1,6 +1,6 @@
 import { SectionLabel } from "@/components/ui";
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { getLeads, getWorkspace } from "@/lib/workspace";
 import { Board } from "@/components/board/board";
 import Loading from "../../../loading";

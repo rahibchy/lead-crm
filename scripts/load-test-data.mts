@@ -1,16 +1,17 @@
 // Creates (or removes) temporary projects for live testing:
 //   "ZZ Acceptance Test"  - small project with an Industry dropdown and a few leads
-//   "ZZ Load Test 1000"   - 1,000 realistic leads (for the CPU-limit check)
+//   "ZZ Load Test 200"    - 200 realistic leads (about two years of volume; CPU check)
 // Usage: node --env-file=.env.local scripts/load-test-data.mts create|remove
 import { createClient } from "@supabase/supabase-js";
 
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const NAMES = ["ZZ Acceptance Test", "ZZ Load Test 1000"];
+const NAMES = ["ZZ Acceptance Test", "ZZ Load Test 200"];
+const REMOVE = [...NAMES, "ZZ Load Test 1000"];
 
 if (process.argv[2] === "remove") {
-  const { data, error } = await db.from("projects").delete().in("name", NAMES).select("name");
+  const { data, error } = await db.from("projects").delete().in("name", REMOVE).select("name");
   if (error) throw error;
   console.log(`Removed: ${(data ?? []).map((p) => p.name).join(", ") || "nothing"} (with all their leads and history)`);
   process.exit(0);
@@ -24,28 +25,28 @@ const day = (offset: number) => {
 };
 const industries = ["Fintech", "Retail", "Healthcare", "Manufacturing", "Education"];
 
-async function makeProject(name: string) {
+async function makeProject(name: string, withIndustry = true) {
   await db.from("projects").delete().eq("name", name);
   const { data: p, error } = await db.from("projects").insert({ name }).select().single();
   if (error) throw error;
-  await db.from("custom_fields").insert({ project_id: p.id, key: "industry", label: "Industry", type: "dropdown", options: industries });
+  if (withIndustry) await db.from("custom_fields").insert({ project_id: p.id, key: "industry", label: "Industry", type: "dropdown", options: industries });
   const { data: stages } = await db.from("stages").select("id, name, kind").eq("project_id", p.id).order("position");
   return { project: p, stages: stages! };
 }
 
 // Small acceptance project
 {
-  const { project, stages } = await makeProject(NAMES[0]);
+  const { project, stages } = await makeProject(NAMES[0], false); // test 5 adds Industry through the UI
   const s = (n: string) => stages.find((x) => x.name === n)!.id;
   await db.from("leads").insert([
-    { project_id: project.id, stage_id: s("Demo"), company_name: "Accept Demo Co", owner_id: owner!.id, deal_value: 100000, next_follow_up: day(0), next_step: "Run the demo", custom: { industry: "Fintech" }, board_position: 0 },
-    { project_id: project.id, stage_id: s("Outreach"), company_name: "Accept Outreach Co", owner_id: owner!.id, deal_value: 50000, custom: { industry: "Retail" }, board_position: 1 },
-    { project_id: project.id, stage_id: s("Negotiation"), company_name: "Accept Negotiation Co", owner_id: owner!.id, deal_value: 200000, next_follow_up: day(-1), custom: { industry: "Healthcare" }, board_position: 2 },
+    { project_id: project.id, stage_id: s("Demo"), company_name: "Accept Demo Co", owner_id: owner!.id, deal_value: 100000, next_follow_up: day(0), next_step: "Run the demo", board_position: 0 },
+    { project_id: project.id, stage_id: s("Outreach"), company_name: "Accept Outreach Co", owner_id: owner!.id, deal_value: 50000, board_position: 1 },
+    { project_id: project.id, stage_id: s("Negotiation"), company_name: "Accept Negotiation Co", owner_id: owner!.id, deal_value: 200000, next_follow_up: day(-1), board_position: 2 },
   ]);
   console.log(`${NAMES[0]}: ${project.id}`);
 }
 
-// 1,000-lead project
+// 200-lead project
 {
   const { project, stages } = await makeProject(NAMES[1]);
   const weights = [0.35, 0.2, 0.15, 0.15, 0.15]; // Outreach, Demo, Negotiation, Onboarded, Lost
@@ -54,7 +55,7 @@ async function makeProject(name: string) {
     while (x > weights[k] && k < weights.length - 1) x -= weights[k++];
     return stages[k];
   };
-  const rows = Array.from({ length: 1000 }, (_, i) => {
+  const rows = Array.from({ length: 200 }, (_, i) => {
     const st = pick(i);
     return {
       project_id: project.id,

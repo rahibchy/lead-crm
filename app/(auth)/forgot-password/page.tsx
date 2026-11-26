@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useActionState } from "react";
 import { Alert, Button, Card, Field, Input } from "@/components/ui";
 import { requestPasswordReset, type FormState } from "../actions";

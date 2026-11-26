@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BoardIcon, ChartIcon, HomeIcon, ListIcon, SettingsIcon, UserIcon } from "@/components/icons";
 import { cn } from "@/components/ui";

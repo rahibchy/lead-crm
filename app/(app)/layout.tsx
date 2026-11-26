@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { cookies } from "next/headers";
 import { getSession } from "@/lib/auth";
 import { getProjects } from "@/lib/data";
