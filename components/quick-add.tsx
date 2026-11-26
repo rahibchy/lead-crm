@@ -1,6 +1,6 @@
 "use client";
 import Link from "@/components/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { friendlyError } from "@/lib/errors";
@@ -16,6 +16,10 @@ type Dup = { id: string; company_name: string; email: string | null };
 export function QuickAdd(props: NavProps) {
   const router = useRouter();
   const { current } = useCurrentProject(props);
+  // The floating "+ Lead" button only appears where you'd add leads (Home, board, leads list),
+  // so it doesn't cover content on lead pages, settings or the dashboard. The N shortcut works everywhere.
+  const pathname = usePathname();
+  const showButton = pathname === "/" || /^\/p\/[^/]+\/(board|leads)$/.test(pathname);
   const [open, setOpen] = useState(false);
   const [stages, setStages] = useState<Stage[]>([]);
   const [stageId, setStageId] = useState("");
@@ -115,6 +119,7 @@ export function QuickAdd(props: NavProps) {
 
   return (
     <>
+      {showButton ? (
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -124,6 +129,7 @@ export function QuickAdd(props: NavProps) {
       >
         <PlusIcon /> <span>Lead</span>
       </button>
+      ) : null}
 
       {created ? (
         <div role="status" className="fixed inset-x-4 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-xl bg-zinc-900 px-4 py-3 text-sm text-white shadow-lg md:bottom-24">
