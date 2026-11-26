@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Stage } from "@/lib/database.types";
 import { formatMoney } from "@/lib/format";
-import { Card, cn } from "@/components/ui";
+import { Card, cn, SectionLabel } from "@/components/ui";
 
 type MiniLead = { stage_id: string; deal_value: number | null; owner_id: string | null; lost_reason: string | null };
 
@@ -53,9 +53,9 @@ export function DashboardView({
   return (
     <div className="space-y-4" data-testid="dashboard">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{projectName} · Dashboard</h1>
+        <div><SectionLabel>Dashboard</SectionLabel><h1 className="text-[26px] font-medium tracking-[-0.01em]">{projectName}</h1></div>
         <label className="flex h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm">
-          <input type="checkbox" className="h-4 w-4 accent-brand" checked={mine} onChange={(e) => setMine(e.target.checked)} />
+          <input type="checkbox" className="h-4 w-4 accent-fern" checked={mine} onChange={(e) => setMine(e.target.checked)} />
           Only my leads
         </label>
       </div>
@@ -78,7 +78,7 @@ export function DashboardView({
           {stats.byStage.map(({ stage, count, value }) => (
             <li key={stage.id} data-stage={stage.name} data-count={count} data-value={value}>
               <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
-                <Link href={`/p/${projectId}/leads?stage=${stage.id}`} className="font-medium hover:text-brand hover:underline">
+                <Link href={`/p/${projectId}/leads?stage=${stage.id}`} className="font-medium hover:text-link hover:underline">
                   {stage.name}
                 </Link>
                 <span className="text-muted">
@@ -87,7 +87,7 @@ export function DashboardView({
               </div>
               <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100" aria-hidden>
                 <div
-                  className={cn("h-full rounded-full", stage.kind === "won" ? "bg-emerald-500" : stage.kind === "lost" ? "bg-red-400" : "bg-brand")}
+                  className={cn("h-full rounded-full", stage.kind === "won" ? "bg-emerald-500" : stage.kind === "lost" ? "bg-red-400" : "bg-foreground/70")}
                   style={{ width: `${(count / stats.maxCount) * 100}%` }}
                 />
               </div>
@@ -117,7 +117,7 @@ export function DashboardView({
 function Kpi({ label, value, sub, testId }: { label: string; value: string; sub: string; testId: string }) {
   return (
     <Card className="p-4" data-testid={testId}>
-      <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
+      <p className="label-caps text-muted">{label}</p>
       <p className="mt-1 break-words text-lg font-semibold leading-tight sm:text-2xl" data-value>{value}</p>
       <p className="mt-0.5 text-xs text-muted">{sub}</p>
     </Card>

@@ -118,7 +118,7 @@ export function QuickAdd(props: NavProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex h-14 items-center gap-2 rounded-full bg-brand px-5 font-semibold text-white shadow-lg shadow-indigo-500/30 hover:bg-brand-hover md:bottom-6"
+        className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex h-14 items-center gap-2 rounded-xl bg-brand px-5 font-medium text-foreground shadow-[0_6px_16px_-6px_rgba(9,53,46,0.35)] hover:bg-brand-hover md:bottom-6"
         aria-label="Add lead (shortcut: N)"
         title="Add lead (N)"
       >
@@ -174,7 +174,7 @@ export function QuickAdd(props: NavProps) {
             </Field>
           ) : null}
           <details className="group rounded-lg border border-border">
-            <summary className="cursor-pointer list-none px-3 py-2.5 text-sm font-medium text-brand">
+            <summary className="cursor-pointer list-none px-3 py-2.5 text-sm font-medium text-link">
               More details (optional)
             </summary>
             <div className="grid gap-3 px-3 pb-3 sm:grid-cols-2">

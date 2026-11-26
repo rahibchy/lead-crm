@@ -24,7 +24,7 @@
 	// Non-secret settings. Secrets (SUPABASE_SECRET_KEY, RESEND_API_KEY, CRON_SECRET) are set with
 	// `npx wrangler secret put NAME` and never stored in this file.
 	"vars": {
-		"EMAIL_FROM": "Leads CRM <onboarding@resend.dev>",
+		"EMAIL_FROM": "Trellis <onboarding@resend.dev>",
 		"DIGEST_RECIPIENTS": "admins"
 	}
 }

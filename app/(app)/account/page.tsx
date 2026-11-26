@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
-import { Alert, Card } from "@/components/ui";
+import { Alert, Card, SectionLabel } from "@/components/ui";
 import Loading from "../loading";
 import { NameForm, PasswordForm } from "./forms";
 
@@ -9,7 +9,8 @@ export const metadata = { title: "Account" };
 export default function AccountPage({ searchParams }: PageProps<"/account">) {
   return (
     <div className="mx-auto max-w-lg space-y-6">
-      <h1 className="text-2xl font-semibold">Your account</h1>
+      <SectionLabel>Account</SectionLabel>
+        <h1 className="text-[26px] font-medium tracking-[-0.01em]">Your account</h1>
       <Suspense fallback={<Loading />}>
         <Account searchParams={searchParams} />
       </Suspense>

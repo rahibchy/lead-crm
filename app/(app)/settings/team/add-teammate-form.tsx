@@ -62,7 +62,7 @@ export function AddTeammateForm({ projects }: { projects: { id: string; name: st
           <div className="flex flex-wrap gap-2">
             {projects.map((p) => (
               <label key={p.id} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm">
-                <input type="checkbox" name="project_ids" value={p.id} className="h-4 w-4 accent-brand" />
+                <input type="checkbox" name="project_ids" value={p.id} className="h-4 w-4 accent-fern" />
                 {p.name}
               </label>
             ))}

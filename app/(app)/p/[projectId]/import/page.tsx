@@ -20,8 +20,8 @@ async function ImportLoader({ params }: { params: PageProps<"/p/[projectId]/impo
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <div>
-        <Link href={`/p/${projectId}/leads`} className="text-sm text-brand hover:underline">← Leads</Link>
-        <h1 className="mt-1 text-2xl font-semibold">Import leads into {ws.project.name}</h1>
+        <Link href={`/p/${projectId}/leads`} className="text-sm text-link hover:underline">← Leads</Link>
+        <h1 className="mt-1 text-[26px] font-medium tracking-[-0.01em]">Import leads into {ws.project.name}</h1>
         <p className="text-sm text-muted">Upload a CSV or Excel file (.csv, .xlsx, .xls). The first row must contain column names.</p>
       </div>
       <ImportWizard projectId={projectId} stages={ws.stages} fields={ws.fields} owners={ws.owners} meId={ws.me.id} />

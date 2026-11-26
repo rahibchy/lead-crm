@@ -103,7 +103,7 @@ export function ImportWizard({ projectId, stages, fields, owners, meId }: Props)
           <input
             type="file"
             accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-            className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-4 file:py-2.5 file:font-medium file:text-white"
+            className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-4 file:py-2.5 file:font-medium file:text-foreground"
             onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])}
             data-testid="import-file"
           />

@@ -4,12 +4,13 @@ export function cn(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
 }
 
+// Design rule: Moss (mint) is the ONE filled action per screen; everything else is outlined or text.
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-hover",
-  secondary: "bg-surface text-foreground border border-border hover:bg-zinc-50",
+  primary: "bg-brand text-foreground hover:bg-brand-hover",
+  secondary: "bg-surface/60 text-foreground shadow-[inset_0_0_0_1px_rgba(9,53,46,0.45)] hover:bg-surface",
   ghost: "text-foreground hover:bg-zinc-100",
-  danger: "bg-surface text-danger border border-red-200 hover:bg-red-50",
+  danger: "bg-surface/60 text-danger shadow-[inset_0_0_0_1px_rgba(163,64,46,0.45)] hover:bg-red-50",
 };
 
 export function Button({
@@ -21,9 +22,9 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors",
-        "disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-        size === "md" ? "h-11 px-4 text-sm" : "h-9 px-3 text-sm",
+        "inline-flex items-center justify-center gap-2 rounded-xl font-medium tracking-[0.01em] transition-colors",
+        "disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fern",
+        size === "md" ? "h-11 px-5 text-sm" : "h-9 px-3.5 text-sm",
         variants[variant],
         className,
       )}
@@ -33,7 +34,7 @@ export function Button({
 }
 
 const fieldBase =
-  "rounded-lg border border-border bg-surface px-3 text-base sm:text-sm text-foreground placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand";
+  "rounded-lg border border-border bg-surface px-3 text-base sm:text-sm text-foreground placeholder:text-zinc-400 transition-colors hover:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-fern/20 focus:border-fern";
 
 // Full width unless the caller sets its own width (w-*).
 const width = (className?: string) => (className && /(^|\s)w-/.test(className) ? "" : "w-full");
@@ -54,7 +55,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 export function Field({ label, htmlFor, hint, children }: { label: string; htmlFor?: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-medium">
+      <label htmlFor={htmlFor} className="block text-[13px] font-medium text-zinc-700">
         {label}
       </label>
       {children}
@@ -63,23 +64,41 @@ export function Field({ label, htmlFor, hint, children }: { label: string; htmlF
   );
 }
 
+/** White paper card on the sage canvas: 12px radius, 0.5px hairline, no shadow. */
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement> & { "data-testid"?: string }) {
   return (
-    <div className={cn("rounded-xl border border-border bg-surface", className)} {...rest}>
+    <div className={cn("hairline rounded-xl bg-surface", className)} {...rest}>
       {children}
     </div>
   );
 }
 
-export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "green" | "red" | "brand" | "amber"; children: ReactNode }) {
+/** Small 4px-radius tag. */
+export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "green" | "red" | "brand" | "amber" | "ink"; children: ReactNode }) {
   const tones = {
     neutral: "bg-zinc-100 text-zinc-700",
     green: "bg-emerald-50 text-emerald-700",
     red: "bg-red-50 text-red-700",
     brand: "bg-indigo-50 text-indigo-700",
     amber: "bg-amber-50 text-amber-800",
+    ink: "bg-foreground text-white",
   };
-  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium", tones[tone])}>{children}</span>;
+  return (
+    <span className={cn("inline-flex items-center whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-medium leading-4", tones[tone])}>
+      {children}
+    </span>
+  );
+}
+
+/** Uppercase stamped label, e.g. WON / LOST. */
+export function Stamp({ tone = "ink", children }: { tone?: "ink" | "fern" | "clay"; children: ReactNode }) {
+  const tones = { ink: "text-foreground ring-foreground/50", fern: "text-fern ring-fern/50", clay: "text-danger ring-danger/50" };
+  return <span className={cn("label-caps inline-flex items-center rounded px-1.5 py-[3px] text-[9.5px] leading-none ring-1 ring-inset", tones[tone])}>{children}</span>;
+}
+
+/** Bracket axis label above a page or section title: "[ Pipeline ]" */
+export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn("label-bracket", className)}>[ {children} ]</p>;
 }
 
 export function Alert({ tone = "error", children }: { tone?: "error" | "success" | "info"; children: ReactNode }) {

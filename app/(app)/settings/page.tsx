@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
-import { Card } from "@/components/ui";
+import { Card, SectionLabel } from "@/components/ui";
 import Loading from "../loading";
 import { CurrencyForm, ProjectsManager } from "./general-forms";
 
@@ -32,7 +32,8 @@ async function General() {
     <>
       <section className="space-y-3">
         <div>
-          <h1 className="text-2xl font-semibold">Projects</h1>
+          <SectionLabel>Settings</SectionLabel>
+        <h1 className="text-[26px] font-medium tracking-[-0.01em]">Projects</h1>
           <p className="text-sm text-muted">Each project has its own leads, pipeline stages and custom fields.</p>
         </div>
         <ProjectsManager projects={projects ?? []} leadCounts={leadCounts} />

@@ -21,7 +21,7 @@ import { friendlyError } from "@/lib/errors";
 import { formatMoney } from "@/lib/format";
 import type { Stage } from "@/lib/database.types";
 import type { LeadRow, Person } from "@/lib/workspace";
-import { Alert, Badge, Input, cn } from "@/components/ui";
+import { Alert, Badge, Input, Stamp, cn } from "@/components/ui";
 import { Avatar, FollowUpBadge } from "@/components/lead-bits";
 import { LostReasonDialog } from "@/components/lost-reason-dialog";
 
@@ -153,7 +153,7 @@ export function Board({ projectId, stages, leads: serverLeads, people, currency,
           onChange={(e) => setSearch(e.target.value)}
         />
         <label className="flex h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm">
-          <input type="checkbox" className="h-4 w-4 accent-brand" checked={mine} onChange={(e) => setMine(e.target.checked)} />
+          <input type="checkbox" className="h-4 w-4 accent-fern" checked={mine} onChange={(e) => setMine(e.target.checked)} />
           My leads
         </label>
         <p className="hidden text-xs text-muted md:block">Drag cards between stages. Click a card to open it.</p>
@@ -229,8 +229,8 @@ function Column({ stage, count, total, children }: { stage: Stage; count: number
       data-testid="board-column"
       data-stage={stage.name}
       className={cn(
-        "flex w-[82vw] max-w-80 shrink-0 snap-start flex-col rounded-xl bg-zinc-100 p-2 transition-colors sm:w-72",
-        isOver && "bg-indigo-50 ring-2 ring-brand/40",
+        "flex w-[82vw] max-w-80 shrink-0 snap-start flex-col rounded-xl bg-ash p-2 transition-colors sm:w-72",
+        isOver && "bg-indigo-50 ring-1 ring-fern/40",
       )}
     >
       <header className="flex items-center justify-between gap-2 px-1.5 pb-2 pt-1">
@@ -239,7 +239,7 @@ function Column({ stage, count, total, children }: { stage: Stage; count: number
         </h2>
         <div className="flex items-center gap-1.5">
           {total ? <span className="text-xs text-muted">{total}</span> : null}
-          {stage.kind !== "open" ? <Badge tone={stage.kind === "won" ? "green" : "red"}>{stage.kind === "won" ? "Won" : "Lost"}</Badge> : null}
+          {stage.kind !== "open" ? <Stamp tone={stage.kind === "won" ? "fern" : "clay"}>{stage.kind === "won" ? "Won" : "Lost"}</Stamp> : null}
         </div>
       </header>
       <div className="flex min-h-24 flex-1 flex-col gap-2">{children}</div>
@@ -307,7 +307,7 @@ function CardBody({
   className?: string;
 }) {
   return (
-    <article className={cn("rounded-lg border border-border bg-surface p-3 shadow-sm hover:border-zinc-300", className)}>
+    <article className={cn("hairline rounded-lg bg-surface p-3 hover:shadow-[0_5px_6px_-4px_rgba(9,53,46,0.08),inset_0_0_0_0.5px_#9aa6a4]", className)}>
       <div className="flex items-start justify-between gap-2">
         <h3 className="min-w-0 break-words text-sm font-semibold leading-snug">{lead.company_name}</h3>
         {ownerName ? <Avatar name={ownerName} /> : null}

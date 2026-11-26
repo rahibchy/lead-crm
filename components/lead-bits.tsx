@@ -5,7 +5,7 @@ import { followUpLabel, followUpStatus } from "@/lib/dates";
 export function FollowUpBadge({ date, today }: { date: string | null; today: string }) {
   const status = followUpStatus(date, today);
   if (!status || !date) return null;
-  const tone = status === "overdue" ? "red" : status === "today" ? "amber" : "neutral";
+  const tone = status === "overdue" ? "red" : status === "today" ? "brand" : "neutral";
   return <Badge tone={tone}>{followUpLabel(date, today)}</Badge>;
 }
 

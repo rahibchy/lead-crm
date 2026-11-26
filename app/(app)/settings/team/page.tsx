@@ -12,7 +12,7 @@ export default function TeamPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Team</h1>
+        <h1 className="text-[26px] font-medium tracking-[-0.01em]">Team</h1>
         <p className="text-sm text-muted">
           Add teammates with a temporary password and choose which projects they can see. Admins see every project.
         </p>

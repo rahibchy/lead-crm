@@ -8,7 +8,7 @@ export type SendResult = { ok: true; id: string; via: "resend" | "smtp" } | { ok
  * Switching provider is only a matter of environment variables (see README).
  */
 export async function sendEmail(mail: Mail): Promise<SendResult> {
-  const from = process.env.EMAIL_FROM || "Leads CRM <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM || "Trellis <onboarding@resend.dev>";
 
   if (process.env.SMTP_HOST) {
     try {

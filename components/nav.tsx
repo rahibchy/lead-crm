@@ -30,7 +30,7 @@ export function ProjectSwitcher(props: NavProps) {
   return (
     <select
       aria-label="Project"
-      className="h-9 max-w-44 truncate rounded-lg border border-border bg-surface pl-2 pr-7 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand/40 sm:max-w-60"
+      className="h-9 max-w-44 truncate rounded-lg border border-border bg-surface pl-2 pr-7 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-fern/30 sm:max-w-60"
       value={current?.id ?? ""}
       onChange={(e) => {
         if (e.target.value === "__manage") router.push("/settings");
@@ -75,7 +75,7 @@ export function TopLinks(props: NavProps) {
         <Link
           key={l.label}
           href={l.href}
-          className={cn("rounded-md px-3 py-2 hover:bg-zinc-100", l.match(pathname) && "bg-zinc-100 font-medium")}
+          className={cn("rounded-lg px-3 py-1.5 text-[13px] text-zinc-700 hover:bg-zinc-100 hover:text-foreground", l.match(pathname) && "bg-surface font-medium text-foreground hairline")}
         >
           {l.label}
         </Link>
@@ -89,7 +89,7 @@ export function BottomNav(props: NavProps) {
   const { pathname, current } = useCurrentProject(props);
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       aria-label="Main"
     >
       <ul className="flex">
@@ -101,7 +101,7 @@ export function BottomNav(props: NavProps) {
                 href={l.href}
                 className={cn(
                   "flex h-14 flex-col items-center justify-center gap-0.5 text-[11px]",
-                  active ? "text-brand font-semibold" : "text-muted",
+                  active ? "text-link font-semibold" : "text-muted",
                 )}
               >
                 <l.icon />

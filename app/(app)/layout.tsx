@@ -6,17 +6,18 @@ import { getProjects } from "@/lib/data";
 import { signOut } from "@/app/(auth)/actions";
 import { BottomNav, ProjectSwitcher, RememberProject, TopLinks, type NavProps } from "@/components/nav";
 import { QuickAdd } from "@/components/quick-add";
+import { Logo } from "@/components/logo";
 
 // The header frame is static (shows instantly); anything that depends on who is logged in
 // streams in behind <Suspense>. Every page checks access itself with requireUser()/requireAdmin().
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4">
-          <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold" aria-label="Home">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white">L</span>
-            <span className="hidden lg:inline">Leads CRM</span>
+          <Link href="/" className="flex shrink-0 items-center" aria-label="Trellis home">
+            <span className="lg:hidden"><Logo size={30} showText={false} /></span>
+            <span className="hidden lg:inline-flex"><Logo size={30} /></span>
           </Link>
           <Suspense fallback={<div className="ml-2 h-9 w-40 animate-pulse rounded-lg bg-zinc-100" />}>
             <Header />
@@ -56,7 +57,7 @@ async function Header() {
       <div className="ml-auto flex items-center gap-1 text-sm">
         <Link
           href="/account"
-          className="hidden max-w-40 truncate rounded-md px-3 py-2 hover:bg-zinc-100 md:block"
+          className="hidden max-w-40 truncate rounded-lg px-3 py-2 text-[13px] hover:bg-zinc-100 md:block"
           title={profile.email}
         >
           {profile.full_name || profile.email}

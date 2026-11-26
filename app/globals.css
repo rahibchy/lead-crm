@@ -1,32 +1,123 @@
 @import "tailwindcss";
 
+/*
+ * Design system: "Operate" — botanist's data terminal.
+ * Sage paper canvas, forest-ink text, white hairlined cards, one mint (Moss) action colour,
+ * Deep Fern links, uppercase tracked mono labels. Fonts: Inter (for "denim") and IBM Plex Mono
+ * (for "muoto" / "cinetype"), loaded in app/layout.tsx.
+ */
 :root {
-  --background: #f7f7f8;
-  --surface: #ffffff;
-  --foreground: #18181b;
-  --muted: #71717a;
-  --border: #e4e4e7;
-  --brand: #4f46e5;
-  --brand-hover: #4338ca;
-  --danger: #dc2626;
+  --forest-ink: #09352e;
+  --bone-white: #ffffff;
+  --sage-paper: #e0e0e0;
+  --ash-gray: #e5e5e5;
+  --muted-sage: #77aa83;
+  --lichen: #cad3d2;
+  --slate-smoke: #6c7a79;
+  --charcoal-bark: #29211e;
+  --moss: #85c093;
+  --moss-hover: #77b386;
+  --deep-fern: #007010;
+  --pine: #117025;
+  --emerald: #008023;
+  --clay: #a3402e; /* functional exception: overdue / lost / destructive only */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-brand: var(--brand);
-  --color-brand-hover: var(--brand-hover);
-  --color-danger: var(--danger);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--sage-paper);
+  --color-surface: var(--bone-white);
+  --color-ash: var(--ash-gray);
+  --color-foreground: var(--forest-ink);
+  --color-muted: var(--slate-smoke);
+  --color-border: var(--lichen);
+  --color-brand: var(--moss);
+  --color-brand-hover: var(--moss-hover);
+  --color-link: var(--deep-fern);
+  --color-fern: var(--deep-fern);
+  --color-emerald-ink: var(--emerald);
+  --color-charcoal: var(--charcoal-bark);
+  --color-danger: var(--clay);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Re-tone Tailwind's neutral and accent scales into the mono-green system, so every
+     existing zinc/indigo/emerald/red/amber utility follows the design automatically. */
+  --color-zinc-50: #f2f4f3;
+  --color-zinc-100: #e9ecea;
+  --color-zinc-200: #dde2df;
+  --color-zinc-300: #cad3d2;
+  --color-zinc-400: #9aa6a4;
+  --color-zinc-700: #29433d;
+  --color-zinc-900: #09352e;
+
+  --color-indigo-50: #eef6f0;
+  --color-indigo-100: #ddefe2;
+  --color-indigo-200: #b9dcc2;
+  --color-indigo-300: #85c093;
+  --color-indigo-500: #77aa83;
+  --color-indigo-700: #117025;
+  --color-indigo-800: #0b4f1a;
+
+  --color-emerald-50: #e7f3e9;
+  --color-emerald-200: #b9dcc2;
+  --color-emerald-500: #008023;
+  --color-emerald-700: #007010;
+  --color-emerald-800: #0b4f1a;
+
+  --color-red-50: #f8eeeb;
+  --color-red-200: #e6c3ba;
+  --color-red-400: #c97b6b;
+  --color-red-700: #a3402e;
+  --color-red-800: #8a3424;
+  --color-red-900: #6e281c;
+
+  --color-amber-50: #f6f1e1;
+  --color-amber-800: #6b5412;
+
+  --radius-lg: 10px;
+  --radius-xl: 12px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--sage-paper);
+  color: var(--forest-ink);
+  font-feature-settings: "liga" 0;
+  letter-spacing: 0.012em;
+}
+
+h1, h2, h3 {
+  letter-spacing: 0;
 }
 
 /* Bigger tap targets and no 300ms zoom delay on phones */
 button, a, input, select, textarea { touch-action: manipulation; }
+
+/* Uppercase "specimen label": mono, wide tracking. Use for tags, axis-style section labels. */
+.label-caps {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Bracket axis label: "[ Pipeline ]" */
+.label-bracket {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--slate-smoke);
+}
+
+/* Hairline card edge (0.5px inset) instead of shadows */
+.hairline {
+  box-shadow: rgb(202, 211, 210) 0 0 0 0.5px inset;
+}
+
+/* Dotted graph-paper texture for empty canvas areas */
+.dot-grid {
+  background-image: radial-gradient(rgba(9, 53, 46, 0.16) 0.8px, transparent 0.8px);
+  background-size: 16px 16px;
+}

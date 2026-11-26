@@ -35,11 +35,11 @@ async function ProjectSettings({ params }: { params: PageProps<"/settings/projec
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/settings" className="text-sm text-brand hover:underline">← All projects</Link>
-        <h1 className="mt-1 text-2xl font-semibold">{project.name}</h1>
+        <Link href="/settings" className="text-sm text-link hover:underline">← All projects</Link>
+        <h1 className="mt-1 text-[26px] font-medium tracking-[-0.01em]">{project.name}</h1>
         <p className="text-sm text-muted">
           Changes apply instantly to the board, lead forms and filters for this project.{" "}
-          <Link href={`/p/${project.id}/board`} className="text-brand hover:underline">Open board →</Link>
+          <Link href={`/p/${project.id}/board`} className="text-link hover:underline">Open board →</Link>
         </p>
       </div>
       <Card className="p-5">

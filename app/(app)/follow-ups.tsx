@@ -45,7 +45,7 @@ export function FollowUps({ items, today, meId }: { items: FollowUpItem[]; today
             role="tab"
             aria-selected={scope === s}
             onClick={() => setScope(s)}
-            className={cn("rounded-md px-3 py-1.5", scope === s ? "bg-brand text-white" : "text-muted hover:text-foreground")}
+            className={cn("rounded-md px-3 py-1.5", scope === s ? "bg-brand text-foreground" : "text-muted hover:text-foreground")}
           >
             {s === "mine" ? "My follow-ups" : "Everyone's"}
           </button>
@@ -112,7 +112,7 @@ function Row({ item, today }: { item: FollowUpItem; today: string }) {
     <li className={cn("py-3", pending && "opacity-50")} data-company={item.company}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <Link href={`/p/${item.projectId}/leads/${item.id}`} className="font-medium hover:text-brand hover:underline">
+          <Link href={`/p/${item.projectId}/leads/${item.id}`} className="font-medium hover:text-link hover:underline">
             {item.company}
           </Link>
           <p className="truncate text-xs text-muted">

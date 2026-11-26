@@ -1,7 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
-import { followUpLabel, formatDate, todayIn } from "@/lib/dates";
+import { todayIn } from "@/lib/dates";
+import { renderDigest, type DigestItem } from "@/lib/digest-email";
 import { fetchAll } from "@/lib/paging";
 
 export type DigestReport = {
@@ -11,51 +12,7 @@ export type DigestReport = {
   failed: { email: string; error: string }[];
 };
 
-type Item = {
-  id: string;
-  project_id: string;
-  company_name: string;
-  next_step: string | null;
-  next_follow_up: string;
-  stage: string;
-  project: string;
-};
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-
-function render(name: string, items: Item[], today: string, site: string) {
-  const overdue = items.filter((i) => i.next_follow_up < today);
-  const dueToday = items.filter((i) => i.next_follow_up === today);
-  const section = (title: string, list: Item[], color: string) =>
-    list.length
-      ? `<h3 style="margin:24px 0 8px;font-size:15px;color:${color}">${title} (${list.length})</h3>
-         <table style="width:100%;border-collapse:collapse;font-size:14px">${list
-           .map(
-             (i) => `<tr><td style="padding:10px 0;border-top:1px solid #eee">
-               <a href="${site}/p/${i.project_id}/leads/${i.id}" style="color:#4f46e5;font-weight:600;text-decoration:none">${esc(i.company_name)}</a>
-               <div style="color:#555">${esc(i.project)} · ${esc(i.stage)}${i.next_step ? ` · Next: ${esc(i.next_step)}` : ""}</div>
-               <div style="color:${color};font-size:12px">${esc(followUpLabel(i.next_follow_up, today))}</div>
-             </td></tr>`,
-           )
-           .join("")}</table>`
-      : "";
-  const html = `<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:auto;color:#18181b">
-    <p>Good morning ${esc(name)},</p>
-    <p>You have <strong>${items.length}</strong> follow-up${items.length === 1 ? "" : "s"} to do today (${esc(formatDate(today))}).</p>
-    ${section("Overdue", overdue, "#b91c1c")}
-    ${section("Due today", dueToday, "#b45309")}
-    <p style="margin-top:28px"><a href="${site}" style="background:#4f46e5;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Open the CRM</a></p>
-    <p style="color:#888;font-size:12px;margin-top:24px">Daily digest from your Leads CRM.</p></div>`;
-  const line = (i: Item) => `- ${i.company_name} (${i.project}, ${i.stage}) ${followUpLabel(i.next_follow_up, today)}${i.next_step ? ` | Next: ${i.next_step}` : ""}\n  ${site}/p/${i.project_id}/leads/${i.id}`;
-  const text = [
-    `Good morning ${name},`,
-    `You have ${items.length} follow-up(s) today (${formatDate(today)}).`,
-    overdue.length ? `\nOVERDUE\n${overdue.map(line).join("\n")}` : "",
-    dueToday.length ? `\nDUE TODAY\n${dueToday.map(line).join("\n")}` : "",
-    `\nOpen the CRM: ${site}`,
-  ].join("\n");
-  return { html, text, subject: `${items.length} follow-up${items.length === 1 ? "" : "s"} due today${overdue.length ? ` (${overdue.length} overdue)` : ""}` };
-}
+type Item = DigestItem;
 
 /**
  * Emails each recipient their due + overdue follow-ups (leads they own, in projects they can
@@ -130,7 +87,7 @@ export async function runDigest({ force = false }: { force?: boolean } = {}): Pr
     }
 
     try {
-      const mail = render(person.full_name || person.email, items, today, site);
+      const mail = renderDigest(person.full_name || person.email, items, today, site);
       const result = await sendEmail({ to: person.email, ...mail });
       if (!result.ok) throw new Error(result.error);
       report.sent.push({ email: person.email, items: items.length, id: result.id });

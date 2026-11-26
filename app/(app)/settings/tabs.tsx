@@ -19,7 +19,7 @@ export function SettingsTabs() {
           href={t.href}
           className={cn(
             "whitespace-nowrap border-b-2 px-3 py-2.5",
-            t.match(pathname) ? "border-brand font-medium text-foreground" : "border-transparent text-muted hover:text-foreground",
+            t.match(pathname) ? "border-fern font-medium text-foreground" : "border-transparent text-muted hover:text-foreground",
           )}
         >
           {t.label}

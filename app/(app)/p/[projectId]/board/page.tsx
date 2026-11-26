@@ -1,3 +1,4 @@
+import { SectionLabel } from "@/components/ui";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getLeads, getWorkspace } from "@/lib/workspace";
@@ -20,8 +21,8 @@ async function BoardLoader({ params }: { params: PageProps<"/p/[projectId]/board
   return (
     <div className="space-y-3">
       <div className="flex items-baseline justify-between gap-2">
-        <h1 className="truncate text-2xl font-semibold">{ws.project.name}</h1>
-        <Link href={`/p/${projectId}/leads`} className="shrink-0 text-sm text-brand hover:underline">List view →</Link>
+        <div className="min-w-0"><SectionLabel>Pipeline</SectionLabel><h1 className="truncate text-[26px] font-medium tracking-[-0.01em]">{ws.project.name}</h1></div>
+        <Link href={`/p/${projectId}/leads`} className="shrink-0 text-sm text-link hover:underline">List view →</Link>
       </div>
       {leads.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted">

@@ -1,3 +1,4 @@
+import { SectionLabel } from "@/components/ui";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
@@ -67,7 +68,8 @@ async function Home() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold">Hi {profile.full_name.split(" ")[0] || "there"}</h1>
+        <SectionLabel>Today</SectionLabel>
+        <h1 className="text-[26px] font-medium tracking-[-0.01em]">Hi {profile.full_name.split(" ")[0] || "there"}</h1>
         <p className="text-sm text-muted">Your follow-ups for today, {new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: settings.timezone }).format(new Date())}.</p>
       </div>
       <FollowUps items={items} today={today} meId={userId} />

@@ -18,7 +18,7 @@ import {
   type Sort,
   type SortKey,
 } from "@/lib/lead-filter";
-import { Badge, Button, Card, Input, Select, cn } from "@/components/ui";
+import { Badge, Button, Card, Input, Select, cn, SectionLabel } from "@/components/ui";
 import { Avatar, FollowUpBadge } from "@/components/lead-bits";
 import { downloadText, toCsv } from "@/lib/csv";
 
@@ -95,7 +95,7 @@ export function LeadsList(props: Props) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Leads</h1>
+        <div><SectionLabel>Leads</SectionLabel><h1 className="text-[26px] font-medium tracking-[-0.01em]">{props.projectName}</h1></div>
         <div className="flex flex-wrap gap-2">
           <Link href={`/p/${projectId}/board`} className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-3 text-sm hover:bg-zinc-50">Board view</Link>
           <Link href={`/p/${projectId}/import`} className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-3 text-sm hover:bg-zinc-50">Import</Link>
@@ -156,7 +156,7 @@ export function LeadsList(props: Props) {
                     type="button"
                     aria-pressed={on}
                     onClick={() => patch({ stages: on ? filters.stages.filter((x) => x !== s.id) : [...filters.stages, s.id] })}
-                    className={cn("rounded-full border px-3 py-1.5 text-sm", on ? "border-brand bg-indigo-50 text-indigo-800" : "border-border bg-surface hover:bg-zinc-50")}
+                    className={cn("rounded-full border px-3 py-1.5 text-sm", on ? "border-fern bg-indigo-50 text-indigo-800" : "border-border bg-surface hover:bg-zinc-50")}
                   >
                     {s.name}
                   </button>
@@ -249,7 +249,7 @@ export function LeadsList(props: Props) {
               return (
                 <tr key={l.id} className="hover:bg-zinc-50">
                   <td className="px-3 py-2">
-                    <Link href={`/p/${projectId}/leads/${l.id}`} className="font-medium hover:text-brand hover:underline">{l.company_name}</Link>
+                    <Link href={`/p/${projectId}/leads/${l.id}`} className="font-medium hover:text-link hover:underline">{l.company_name}</Link>
                     {l.contact_name ? <div className="text-xs text-muted">{l.contact_name}</div> : null}
                   </td>
                   <td className="px-3 py-2">{st ? <Badge tone={st.kind === "won" ? "green" : st.kind === "lost" ? "red" : "neutral"}>{st.name}</Badge> : null}</td>

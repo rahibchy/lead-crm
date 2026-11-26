@@ -34,7 +34,7 @@ async function LeadLoader({ params }: { params: PageProps<"/p/[projectId]/leads/
 
   return (
     <div className="space-y-4">
-      <Link href={`/p/${projectId}/board`} className="text-sm text-brand hover:underline">← {ws.project.name}</Link>
+      <Link href={`/p/${projectId}/board`} className="text-sm text-link hover:underline">← {ws.project.name}</Link>
       <LeadView
         key={lead.updated_at}
         lead={lead}

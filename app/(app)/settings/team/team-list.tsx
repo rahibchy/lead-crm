@@ -74,7 +74,7 @@ function Person({
               <label key={pr.id} className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 accent-brand"
+                  className="h-4 w-4 accent-fern"
                   checked={selected.includes(pr.id)}
                   onChange={(e) =>
                     setSelected((s) => (e.target.checked ? [...s, pr.id] : s.filter((id) => id !== pr.id)))
