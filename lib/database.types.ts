@@ -95,6 +95,9 @@ export type Database = {
       is_active_user: { Args: Record<string, never>; Returns: boolean };
       is_admin: { Args: Record<string, never>; Returns: boolean };
       my_project_ids: { Args: Record<string, never>; Returns: string[] };
+      delete_stage: { Args: { p_stage: string; p_move_to?: string | null }; Returns: undefined };
+      reorder_stages: { Args: { p_project: string; p_ids: string[] }; Returns: undefined };
+      reorder_custom_fields: { Args: { p_project: string; p_ids: string[] }; Returns: undefined };
     };
     Enums: {
       user_role: UserRole;
