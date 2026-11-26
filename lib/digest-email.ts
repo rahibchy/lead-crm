@@ -24,6 +24,7 @@ const C = {
   clay: "#a3402e",
   clayTint: "#f8eeeb",
 };
+const MAX_PER_SECTION = 15; // keep the email readable on busy days; the rest is one click away
 const SANS = "Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const MONO = "'IBM Plex Mono',Menlo,Consolas,'Courier New',monospace";
 
@@ -53,10 +54,13 @@ function row(i: DigestItem, today: string, site: string) {
 
 function section(title: string, list: DigestItem[], color: string, today: string, site: string) {
   if (!list.length) return "";
+  const shown = list.slice(0, MAX_PER_SECTION);
+  const more = list.length - shown.length;
   return `<tr><td style="padding:28px 32px 0">
     ${label(`${title} · ${list.length}`, color)}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px">
-      ${list.map((i) => row(i, today, site)).join("")}
+      ${shown.map((i) => row(i, today, site)).join("")}
+      ${more ? `<tr><td style="padding:12px 0 0;border-top:1px solid ${C.lichen};font-family:${SANS};font-size:14px"><a href="${site}" style="color:${C.fern};text-decoration:none;font-weight:500">and ${more} more in Trellis &rarr;</a></td></tr>` : ""}
     </table>
   </td></tr>`;
 }
