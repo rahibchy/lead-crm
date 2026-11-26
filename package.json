@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
     "build": "next build",
+    "dev": "next dev",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -13,12 +13,17 @@
     "seed": "node --env-file=.env.local scripts/seed.mts",
     "seed:remove": "node --env-file=.env.local scripts/seed.mts --remove",
     "cron:setup": "node --env-file=.env.local scripts/setup-cron.mts",
-    "sample:xlsx": "node scripts/make-sample.mts"
+    "sample:xlsx": "node scripts/make-sample.mts",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "cf:build": "node scripts/cf-build.mts",
+    "cf:secrets": "node scripts/cf-secrets.mts",
+    "cf:deploy": "npx opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@opennextjs/cloudflare": "^1.20.19",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "next": "16.4.6",
@@ -39,6 +44,11 @@
     "eslint-config-next": "16.4.6",
     "postgres": "^4.1.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.168.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261123.1": true
   }
 }

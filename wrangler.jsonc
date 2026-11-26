@@ -1,0 +1,30 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "b2b-crm",
+	"compatibility_date": "2026-11-25",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Self-reference service binding, the service name must match the worker name
+			// see https://opennext.js.org/cloudflare/caching
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "b2b-crm"
+		}
+	],
+	// Run next to the Supabase database (AWS Singapore), not at the visitor's nearest edge:
+	// each page makes several database calls, so this keeps pages fast.
+	"placement": { "region": "aws:ap-southeast-1" },
+	// Request logs incl. CPU time (Workers Logs, free plan included)
+	"observability": { "enabled": true },
+	// Non-secret settings. Secrets (SUPABASE_SECRET_KEY, RESEND_API_KEY, CRON_SECRET) are set with
+	// `npx wrangler secret put NAME` and never stored in this file.
+	"vars": {
+		"EMAIL_FROM": "Leads CRM <onboarding@resend.dev>",
+		"DIGEST_RECIPIENTS": "admins"
+	}
+}

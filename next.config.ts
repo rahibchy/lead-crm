@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components / Partial Prerendering are off: they hang on Cloudflare Workers today
+  // (OpenNext: "Cache Components are not fully supported on Cloudflare yet"). Pages still stream
+  // through <Suspense> and loading.tsx.
+  cacheComponents: false,
   async redirects() {
     return [{ source: "/p/:projectId", destination: "/p/:projectId/board", permanent: false }];
   },
@@ -18,3 +19,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+import('@opennextjs/cloudflare').then(m => m.initOpenNextCloudflareForDev());
