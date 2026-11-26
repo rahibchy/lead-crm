@@ -20,6 +20,7 @@ import {
 } from "@/lib/lead-filter";
 import { Badge, Button, Card, Input, Select, cn } from "@/components/ui";
 import { Avatar, FollowUpBadge } from "@/components/lead-bits";
+import { downloadText, toCsv } from "@/lib/csv";
 
 type Props = {
   projectId: string;
@@ -74,12 +75,32 @@ export function LeadsList(props: Props) {
     setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "company" || key === "stage" || key === "follow_up" ? "asc" : "desc" }));
   const count = activeFilterCount(filters);
 
+  // Export exactly what the list shows (current filters + sort).
+  function exportCsv() {
+    const header = [
+      "Company", "Contact", "Email", "Phone", "Stage", "Deal value", "Currency", "Owner", "Source", "Tags",
+      "Next step", "Next follow-up", "Lost reason", ...fields.map((f) => f.label), "Created", "Updated",
+    ];
+    const body = rows.map((l) => [
+      l.company_name, l.contact_name, l.email, l.phone, stageById.get(l.stage_id)?.name ?? "", l.deal_value, currency,
+      l.owner_id ? names.get(l.owner_id) ?? "" : "", l.source, l.tags.join(", "), l.next_step, l.next_follow_up, l.lost_reason,
+      ...fields.map((f) => (l.custom?.[f.key] === undefined || l.custom?.[f.key] === null ? "" : String(l.custom[f.key]))),
+      l.created_at.slice(0, 10), l.updated_at.slice(0, 10),
+    ]);
+    const safe = props.projectName.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "leads";
+    downloadText(`${safe}-leads-${today}.csv`, toCsv([header, ...body]));
+  }
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Leads</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link href={`/p/${projectId}/board`} className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-3 text-sm hover:bg-zinc-50">Board view</Link>
+          <Link href={`/p/${projectId}/import`} className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-3 text-sm hover:bg-zinc-50">Import</Link>
+          <Button size="sm" variant="secondary" onClick={exportCsv} disabled={!rows.length} data-testid="export-csv">
+            Export CSV ({rows.length})
+          </Button>
         </div>
       </div>
 
