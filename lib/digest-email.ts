@@ -134,11 +134,14 @@ export function renderDigest(name: string, items: DigestItem[], today: string, s
 
   const line = (i: DigestItem) =>
     `- ${i.company_name} (${i.project}, ${i.stage}) ${followUpLabel(i.next_follow_up, today)}${i.next_step ? `\n  Next: ${i.next_step}` : ""}\n  ${site}/p/${i.project_id}/leads/${i.id}`;
+  const listText = (list: DigestItem[]) =>
+    list.slice(0, MAX_PER_SECTION).map(line).join("\n") +
+    (list.length > MAX_PER_SECTION ? `\n...and ${list.length - MAX_PER_SECTION} more in Trellis` : "");
   const text = [
     `Good morning, ${first}`,
     `You have ${count} to take care of today (${formatDate(today)}).`,
-    overdue.length ? `\nOVERDUE (${overdue.length})\n${overdue.map(line).join("\n")}` : "",
-    dueToday.length ? `\nDUE TODAY (${dueToday.length})\n${dueToday.map(line).join("\n")}` : "",
+    overdue.length ? `\nOVERDUE (${overdue.length})\n${listText(overdue)}` : "",
+    dueToday.length ? `\nDUE TODAY (${dueToday.length})\n${listText(dueToday)}` : "",
     `\nOpen Trellis: ${site}`,
   ].join("\n");
 
