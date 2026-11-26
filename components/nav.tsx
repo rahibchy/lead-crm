@@ -11,7 +11,7 @@ export type NavProps = { projects: NavProject[]; savedProject: string | null; is
 const PROJECT_SECTIONS = ["board", "leads", "dashboard", "import"];
 
 /** Current project: the one in the URL, else the last one used, else the first. */
-function useProject({ projects, savedProject }: NavProps) {
+export function useCurrentProject({ projects, savedProject }: NavProps) {
   const pathname = usePathname();
   const m = pathname.match(/^\/p\/([^/]+)(?:\/([^/]+))?/);
   const inSettings = pathname.match(/^\/settings\/projects\/([^/]+)/)?.[1];
@@ -25,7 +25,7 @@ function useProject({ projects, savedProject }: NavProps) {
 
 export function ProjectSwitcher(props: NavProps) {
   const router = useRouter();
-  const { current, section, inSettings } = useProject(props);
+  const { current, section, inSettings } = useCurrentProject(props);
   if (!props.projects.length) return null;
   return (
     <select
@@ -68,7 +68,7 @@ function links(props: NavProps, currentId: string | null) {
 
 /** Text links in the header (tablet/desktop). */
 export function TopLinks(props: NavProps) {
-  const { pathname, current } = useProject(props);
+  const { pathname, current } = useCurrentProject(props);
   return (
     <nav className="hidden items-center gap-1 text-sm md:flex">
       {links(props, current?.id ?? null).map((l) => (
@@ -86,7 +86,7 @@ export function TopLinks(props: NavProps) {
 
 /** Tab bar fixed to the bottom of the screen on phones. */
 export function BottomNav(props: NavProps) {
-  const { pathname, current } = useProject(props);
+  const { pathname, current } = useCurrentProject(props);
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"

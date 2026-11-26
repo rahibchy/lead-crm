@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import { getProjects } from "@/lib/data";
 import { signOut } from "@/app/(auth)/actions";
 import { BottomNav, ProjectSwitcher, RememberProject, TopLinks, type NavProps } from "@/components/nav";
+import { QuickAdd } from "@/components/quick-add";
 
 // The header frame is static (shows instantly); anything that depends on who is logged in
 // streams in behind <Suspense>. Every page checks access itself with requireUser()/requireAdmin().
@@ -75,6 +76,7 @@ async function Footer() {
   return props ? (
     <>
       <BottomNav {...props} />
+      <QuickAdd {...props} />
       <RememberProject />
     </>
   ) : null;

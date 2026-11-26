@@ -1,35 +1,42 @@
 import { Suspense } from "react";
-import { getProjectBundle } from "@/lib/data";
-import { Badge } from "@/components/ui";
+import Link from "next/link";
+import { getLeads, getWorkspace } from "@/lib/workspace";
+import { Board } from "@/components/board/board";
 import Loading from "../../../loading";
 
 export const metadata = { title: "Board" };
 
-// Temporary board (step 3): shows the project's stages. Replaced by the drag-and-drop board in step 4.
 export default function BoardPage({ params }: PageProps<"/p/[projectId]/board">) {
   return (
     <Suspense fallback={<Loading />}>
-      <Board params={params} />
+      <BoardLoader params={params} />
     </Suspense>
   );
 }
 
-async function Board({ params }: { params: PageProps<"/p/[projectId]/board">["params"] }) {
+async function BoardLoader({ params }: { params: PageProps<"/p/[projectId]/board">["params"] }) {
   const { projectId } = await params;
-  const { project, stages } = await getProjectBundle(projectId);
+  const [ws, leads] = await Promise.all([getWorkspace(projectId), getLeads(projectId)]);
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">{project.name}</h1>
-      <div className="flex gap-3 overflow-x-auto pb-2" data-testid="board">
-        {stages.map((s) => (
-          <section key={s.id} className="w-64 shrink-0 rounded-xl bg-zinc-100 p-3" data-testid="board-column">
-            <h2 className="flex items-center justify-between text-sm font-semibold">
-              {s.name}
-              {s.kind !== "open" ? <Badge tone={s.kind === "won" ? "green" : "red"}>{s.kind === "won" ? "Won" : "Lost"}</Badge> : null}
-            </h2>
-          </section>
-        ))}
+    <div className="space-y-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <h1 className="truncate text-2xl font-semibold">{ws.project.name}</h1>
+        <Link href={`/p/${projectId}/leads`} className="shrink-0 text-sm text-brand hover:underline">List view →</Link>
       </div>
+      {leads.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted">
+          No leads yet. Tap <strong>+ Lead</strong> to add your first one.
+        </p>
+      ) : null}
+      <Board
+        projectId={projectId}
+        stages={ws.stages}
+        leads={leads}
+        people={ws.people}
+        currency={ws.currency}
+        today={ws.today}
+        meId={ws.me.id}
+      />
     </div>
   );
 }

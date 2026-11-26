@@ -70,6 +70,7 @@ export type Activity = {
   lead_id: string;
   project_id: string;
   actor_id: string | null;
+  actor_name: string | null;
   type: ActivityType;
   body: string | null;
   data: Json;

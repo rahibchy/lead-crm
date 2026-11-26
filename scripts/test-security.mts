@@ -158,6 +158,10 @@ try {
   const types = (tl ?? []).map((t) => t.type).join(",");
   check("Timeline: created, stage change, lost, revived, field edit, note", types === "created,stage_change,lost,revived,field_edit,note", types);
   check("Every timeline entry records who did it", (tl ?? []).every((t) => t.actor_id === mem.id));
+  const sc = (tl ?? []).find((t) => t.type === "stage_change")?.data as { from?: string; to?: string } | undefined;
+  check("Stage change entry records from/to stage names", sc?.from === "Demo" && sc?.to === "Negotiation", JSON.stringify(sc));
+  const lost = (tl ?? []).find((t) => t.type === "lost");
+  check("Lost entry records the reason", lost?.body === "Budget cut");
   const { error: tlEdit, data: tlEditData } = await m.client.from("activities").update({ body: "x" } as never).eq("lead_id", lead!.id).select();
   check("Timeline cannot be edited", !!tlEdit || (tlEditData?.length ?? 0) === 0);
 
