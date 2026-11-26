@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { CustomField, Stage } from "@/lib/database.types";
 import type { LeadRow, Person } from "@/lib/workspace";
 import { formatMoney } from "@/lib/format";
-import { formatDate } from "@/lib/dates";
+import { formatDate, todayIn } from "@/lib/dates";
 import {
   EMPTY_FILTERS,
   activeFilterCount,
@@ -32,6 +32,7 @@ type Props = {
   owners: Person[];
   currency: string;
   today: string;
+  timezone: string;
   meId: string;
 };
 
@@ -45,7 +46,7 @@ const COLUMNS: { key: SortKey; label: string; className?: string }[] = [
 ];
 
 export function LeadsList(props: Props) {
-  const { projectId, leads, stages, fields, people, owners, currency, today, meId } = props;
+  const { projectId, leads, stages, fields, people, owners, currency, today, timezone, meId } = props;
   const params = useSearchParams();
   const initial = useMemo(() => filtersFromParams(new URLSearchParams(params.toString())), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [filters, setFilters] = useState<Filters>(initial.filters);
@@ -85,7 +86,7 @@ export function LeadsList(props: Props) {
       l.company_name, l.contact_name, l.email, l.phone, stageById.get(l.stage_id)?.name ?? "", l.deal_value, currency,
       l.owner_id ? names.get(l.owner_id) ?? "" : "", l.source, l.tags.join(", "), l.next_step, l.next_follow_up, l.lost_reason,
       ...fields.map((f) => (l.custom?.[f.key] === undefined || l.custom?.[f.key] === null ? "" : String(l.custom[f.key]))),
-      l.created_at.slice(0, 10), l.updated_at.slice(0, 10),
+      todayIn(timezone, new Date(l.created_at)), todayIn(timezone, new Date(l.updated_at)),
     ]);
     const safe = props.projectName.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "leads";
     downloadText(`${safe}-leads-${today}.csv`, toCsv([header, ...body]));
@@ -259,7 +260,7 @@ export function LeadsList(props: Props) {
                     ) : <span className="text-muted">—</span>}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2"><FollowUpBadge date={l.next_follow_up} today={today} /></td>
-                  <td className="whitespace-nowrap px-3 py-2 text-muted">{formatDate(l.updated_at.slice(0, 10), { year: false })}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-muted">{formatDate(todayIn(timezone, new Date(l.updated_at)), { year: false })}</td>
                   {fields.map((f) => (
                     <td key={f.id} className="px-3 py-2">{l.custom?.[f.key] === undefined || l.custom?.[f.key] === null ? "" : String(l.custom[f.key])}</td>
                   ))}

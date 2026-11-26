@@ -28,12 +28,17 @@ export async function sendEmail(mail: Mail): Promise<SendResult> {
 
   const key = process.env.RESEND_API_KEY;
   if (!key) return { ok: false, error: "RESEND_API_KEY is not set" };
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text }),
-  });
-  const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
-  if (!res.ok || !body.id) return { ok: false, error: body.message || `Resend error ${res.status}` };
-  return { ok: true, id: body.id, via: "resend" };
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+    if (!res.ok || !body.id) return { ok: false, error: body.message || `Resend error ${res.status}` };
+    return { ok: true, id: body.id, via: "resend" };
+  } catch (e) {
+    return { ok: false, error: `Couldn't reach Resend: ${(e as Error).message}` };
+  }
 }

@@ -2,7 +2,13 @@ export const DEFAULT_TZ = "Asia/Dhaka";
 
 /** Today's calendar date (YYYY-MM-DD) in the given time zone (not the server's). */
 export function todayIn(tz = DEFAULT_TZ, now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  const fmt = (zone: string) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  try {
+    return fmt(tz);
+  } catch {
+    return fmt(DEFAULT_TZ); // unknown time zone name: fall back instead of breaking every page
+  }
 }
 
 export type FollowUpStatus = "overdue" | "today" | "upcoming" | null;

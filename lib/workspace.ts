@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { getProjectBundle, getSettings } from "@/lib/data";
 import { todayIn } from "@/lib/dates";
 import type { Lead } from "@/lib/database.types";
+import { fetchAll } from "@/lib/paging";
 
 export type Person = { id: string; name: string; email: string; active: boolean };
 
@@ -46,11 +47,13 @@ export const getWorkspace = cache(async (projectId: string) => {
 
 export const getLeads = cache(async (projectId: string) => {
   const { supabase } = await requireUser();
-  const { data } = await supabase
-    .from("leads")
-    .select(LEAD_COLUMNS)
-    .eq("project_id", projectId)
-    .order("board_position")
-    .limit(5000);
-  return (data ?? []) as LeadRow[];
+  return fetchAll<LeadRow>((from, to) =>
+    supabase
+      .from("leads")
+      .select(LEAD_COLUMNS)
+      .eq("project_id", projectId)
+      .order("board_position")
+      .order("id")
+      .range(from, to) as unknown as PromiseLike<{ data: LeadRow[] | null; error: { message: string } | null }>,
+  );
 });

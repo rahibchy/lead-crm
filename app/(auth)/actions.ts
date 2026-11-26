@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/safe-next";
 
 export type FormState = { error?: string; message?: string };
 
@@ -11,9 +12,6 @@ const loginSchema = z.object({
   next: z.string().optional(),
 });
 
-function safeNext(next: string | undefined) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
-}
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
@@ -41,7 +39,7 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
   const email = z.string().trim().toLowerCase().email().safeParse(formData.get("email"));
   if (!email.success) return { error: "Enter a valid email address." };
   const supabase = await createClient();
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const site = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   await supabase.auth.resetPasswordForEmail(email.data, {
     redirectTo: `${site}/auth/confirm?next=/account`,
   });

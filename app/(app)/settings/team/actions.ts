@@ -102,15 +102,20 @@ export async function resetPassword(userId: string, password: string): Promise<F
 
 export async function setProjects(userId: string, projectIds: string[]): Promise<FormState> {
   const { supabase } = await requireAdmin();
-  // Runs as the admin (RLS allows admins to manage memberships).
-  const { error: delError } = await supabase.from("project_members").delete().eq("user_id", userId);
-  if (delError) return { error: delError.message };
+  // Runs as the admin (RLS allows admins to manage memberships). Add first, then remove, so a
+  // failure never leaves the person with no projects at all.
+  const uuid = /^[0-9a-f-]{36}$/i;
+  if (!uuid.test(userId) || !projectIds.every((id) => uuid.test(id))) return { error: "Invalid selection." };
   if (projectIds.length) {
     const { error } = await supabase
       .from("project_members")
-      .insert(projectIds.map((project_id) => ({ project_id, user_id: userId })));
+      .upsert(projectIds.map((project_id) => ({ project_id, user_id: userId })), { ignoreDuplicates: true });
     if (error) return { error: error.message };
   }
+  let del = supabase.from("project_members").delete().eq("user_id", userId);
+  if (projectIds.length) del = del.not("project_id", "in", `(${projectIds.join(",")})`);
+  const { error: delError } = await del;
+  if (delError) return { error: delError.message };
   revalidatePath("/settings/team");
   return { message: "Projects updated." };
 }

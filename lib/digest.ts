@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
 import { followUpLabel, formatDate, todayIn } from "@/lib/dates";
+import { fetchAll } from "@/lib/paging";
 
 export type DigestReport = {
   date: string;
@@ -73,13 +74,18 @@ export async function runDigest({ force = false }: { force?: boolean } = {}): Pr
   const { data: people } = await q;
   if (!people?.length) return report;
 
-  const [{ data: leads }, { data: projects }, { data: members }] = await Promise.all([
-    db
-      .from("leads")
-      .select("id, project_id, stage_id, company_name, next_step, next_follow_up, owner_id")
-      .lte("next_follow_up", today)
-      .in("owner_id", people.map((p) => p.id))
-      .order("next_follow_up"),
+  type DueLead = { id: string; project_id: string; stage_id: string; company_name: string; next_step: string | null; next_follow_up: string | null; owner_id: string | null };
+  const [leads, { data: projects }, { data: members }] = await Promise.all([
+    fetchAll<DueLead>((from, to) =>
+      db
+        .from("leads")
+        .select("id, project_id, stage_id, company_name, next_step, next_follow_up, owner_id")
+        .lte("next_follow_up", today)
+        .in("owner_id", people.map((p) => p.id))
+        .order("next_follow_up")
+        .order("id")
+        .range(from, to),
+    ),
     db.from("projects").select("id, name, archived"),
     db.from("project_members").select("project_id, user_id"),
   ]);
@@ -112,25 +118,25 @@ export async function runDigest({ force = false }: { force?: boolean } = {}): Pr
     }
 
     // Claim today's digest for this person (prevents duplicates if the job runs twice).
-    if (force) {
-      await db.from("digest_log").upsert({ user_id: person.id, digest_date: today, item_count: items.length });
-    } else {
-      const { data: claimed } = await db
-        .from("digest_log")
-        .upsert({ user_id: person.id, digest_date: today, item_count: items.length }, { onConflict: "user_id,digest_date", ignoreDuplicates: true })
-        .select("user_id");
-      if (!claimed?.length) {
-        report.skipped.push({ email: person.email, reason: "already sent today" });
-        continue;
-      }
+    // `claimedNow` = this run created the record, so only this run may remove it after a failure.
+    const { data: claimed } = await db
+      .from("digest_log")
+      .upsert({ user_id: person.id, digest_date: today, item_count: items.length }, { onConflict: "user_id,digest_date", ignoreDuplicates: true })
+      .select("user_id");
+    const claimedNow = Boolean(claimed?.length);
+    if (!claimedNow && !force) {
+      report.skipped.push({ email: person.email, reason: "already sent today" });
+      continue;
     }
 
-    const mail = render(person.full_name || person.email, items, today, site);
-    const result = await sendEmail({ to: person.email, ...mail });
-    if (result.ok) report.sent.push({ email: person.email, items: items.length, id: result.id });
-    else {
-      await db.from("digest_log").delete().eq("user_id", person.id).eq("digest_date", today); // allow a retry
-      report.failed.push({ email: person.email, error: result.error });
+    try {
+      const mail = render(person.full_name || person.email, items, today, site);
+      const result = await sendEmail({ to: person.email, ...mail });
+      if (!result.ok) throw new Error(result.error);
+      report.sent.push({ email: person.email, items: items.length, id: result.id });
+    } catch (e) {
+      if (claimedNow) await db.from("digest_log").delete().eq("user_id", person.id).eq("digest_date", today); // allow a retry
+      report.failed.push({ email: person.email, error: (e as Error).message });
     }
   }
   return report;

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
 import { todayIn } from "@/lib/dates";
+import { fetchAll } from "@/lib/paging";
 import Loading from "./loading";
 import { FollowUps, type FollowUpItem } from "./follow-ups";
 
@@ -23,14 +24,18 @@ async function Home() {
   const { supabase, profile, userId } = await requireUser();
   const settings = await getSettings();
   const today = todayIn(settings.timezone);
-  const [{ data: leads }, { data: projects }, { data: profiles }] = await Promise.all([
-    supabase
-      .from("leads")
-      .select("id, project_id, stage_id, company_name, contact_name, phone, next_step, next_follow_up, owner_id")
-      .not("next_follow_up", "is", null)
-      .lte("next_follow_up", addDays(today, 7))
-      .order("next_follow_up")
-      .limit(500),
+  type Row = { id: string; project_id: string; stage_id: string; company_name: string; contact_name: string | null; phone: string | null; next_step: string | null; next_follow_up: string | null; owner_id: string | null };
+  const [leads, { data: projects }, { data: profiles }] = await Promise.all([
+    fetchAll<Row>((from, to) =>
+      supabase
+        .from("leads")
+        .select("id, project_id, stage_id, company_name, contact_name, phone, next_step, next_follow_up, owner_id")
+        .not("next_follow_up", "is", null)
+        .lte("next_follow_up", addDays(today, 7))
+        .order("next_follow_up")
+        .order("id")
+        .range(from, to),
+    ),
     supabase.from("projects").select("id, name, archived"),
     supabase.from("profiles").select("id, full_name, email"),
   ]);

@@ -27,6 +27,7 @@ async function LeadsLoader({ params }: { params: PageProps<"/p/[projectId]/leads
       owners={ws.owners}
       currency={ws.currency}
       today={ws.today}
+      timezone={ws.timezone}
       meId={ws.me.id}
     />
   );

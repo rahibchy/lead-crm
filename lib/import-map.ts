@@ -65,6 +65,8 @@ export function parseDate(v: unknown): string | null {
   if (m) return valid(+m[1], +m[2], +m[3]);
   m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/); // day first (Bangladesh/UK style)
   if (m) return valid(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]);
+  // Only fall back to free-form parsing for text with a month name ("26 Nov 2026", "Nov 26, 2026").
+  if (!/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.test(s) || !/\d{4}/.test(s)) return null;
   const t = Date.parse(s);
   if (!isNaN(t)) {
     const d = new Date(t);
@@ -81,9 +83,10 @@ function valid(y: number, mo: number, d: number) {
 export function parseNumber(v: unknown): number | null {
   if (v === null || v === undefined || v === "") return null;
   if (typeof v === "number") return isFinite(v) ? v : null;
-  const s = String(v).replace(/[^\d.\-]/g, "");
-  if (!s || s === "-" || s === ".") return null;
-  const n = Number(s);
+  // "Tk. 5,000" -> 5000, "BDT 1,50,000" -> 150000, "50,000/-" -> 50000, "$1,200.50" -> 1200.5
+  const m = String(v).replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
+  if (!m) return null;
+  const n = Number(m[0]);
   return isFinite(n) ? n : null;
 }
 
@@ -151,7 +154,7 @@ export function prepareRows(
 
     const valueRaw = get("deal_value");
     const value = parseNumber(valueRaw);
-    if (valueRaw !== undefined && valueRaw !== "" && value === null) badNumbers++;
+    if (valueRaw !== undefined && valueRaw !== "" && (value === null || value < 0)) badNumbers++;
 
     const fuRaw = get("next_follow_up");
     const followUp = parseDate(fuRaw);

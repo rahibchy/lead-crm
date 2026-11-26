@@ -1,13 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/safe-next";
 
 // Landing page for links in Supabase emails (password reset). Logs the user in, then
 // sends them on (to /account, where they set a new password).
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const next = searchParams.get("next");
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const target = safeNext(next, origin);
   const supabase = await createClient();
 
   const code = searchParams.get("code");
@@ -21,5 +22,5 @@ export async function GET(request: NextRequest) {
       : { error: new Error("missing token") };
 
   if (error) return NextResponse.redirect(new URL("/login?error=link-expired", origin));
-  return NextResponse.redirect(new URL(`${safeNext}${safeNext.includes("?") ? "&" : "?"}reset=1`, origin));
+  return NextResponse.redirect(new URL(`${target}${target.includes("?") ? "&" : "?"}reset=1`, origin));
 }

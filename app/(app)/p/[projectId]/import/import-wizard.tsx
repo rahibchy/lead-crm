@@ -40,9 +40,12 @@ export function ImportWizard({ projectId, stages, fields, owners, meId }: Props)
     if (file.size > 10 * 1024 * 1024) return setError("That file is larger than 10 MB. Split it into smaller files.");
     try {
       const XLSX = await import("xlsx");
-      const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true, dense: true });
+      // raw: true keeps CSV cells as text (no US-style 05/11 -> 11 May, no lost "+" or leading 0);
+      // real Excel files still give real dates.
+      const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true, dense: true, raw: true });
       const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: true, defval: "", blankrows: false });
+      // blankrows: true keeps row numbers in messages matching the spreadsheet.
+      const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: true, defval: "", blankrows: true });
       if (rows.length < 2) return setError("The file needs a header row and at least one row of data.");
       const headers = (rows[0] as unknown[]).map((h, i) => String(h ?? "").trim() || `Column ${i + 1}`);
       const data = rows.slice(1, MAX_ROWS + 1) as unknown[][];
