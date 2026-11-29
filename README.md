@@ -1,10 +1,19 @@
-# Trellis
+# Trellis: lead CRM
 
-A simple, fast CRM for tracking B2B leads across several projects. It runs on free plans: **Supabase** (database and logins), **Cloudflare Workers** (hosting, Singapore) and **Resend** (the daily reminder email).
+An internal CRM for a small B2B sales team, built and launched in November 2026 after weighing it against paid CRMs. It tracks leads across several products or projects. Every lead has an **owner**, a **stage**, a **next step with a date** and a **full history**, and each teammate gets a daily email of overdue and due-today follow-ups.
 
-Live address: **https://your-app.your-subdomain.workers.dev**
+It runs on free plans: **Supabase** (Postgres database and logins), **Cloudflare Workers** (hosting, Singapore region) and **Resend** (the daily email).
 
-Every lead has an **owner**, a **stage**, a **next step with a date**, and a **full history**.
+**Stack:** Next.js 16 (App Router, TypeScript, Tailwind 4), Supabase with Row Level Security, Cloudflare Workers via OpenNext, Resend, dnd-kit, SheetJS.
+
+**Highlights**
+- Access rules live in the database: Row Level Security on every table, and an automated check of about 45 security and rule cases (`npm run test:security`).
+- The lead timeline is written by database triggers, so every change is recorded with who and when, whatever screen made it.
+- The build refuses to publish if a server secret ends up in the browser bundle.
+- The daily digest records a send only after it succeeds, and a 08:10 retry emails only the people the 08:00 run missed.
+- CSV and Excel import with column matching, Bangladeshi date and amount formats, and duplicate warnings.
+
+The rest of this README is the setup and operations guide written for the team.
 
 ---
 
@@ -48,7 +57,7 @@ You only need this to set up the database and to publish changes. Daily use is i
 1. Install **Node.js LTS** from https://nodejs.org (or in PowerShell: `winget install OpenJS.NodeJS.LTS`).
 2. Open PowerShell in the project folder and install the project's packages:
    ```powershell
-   cd "$HOME\Documents\b2b-crm"
+   cd lead-crm
    ```
    ```powershell
    npm install
