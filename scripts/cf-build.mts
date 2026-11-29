@@ -8,7 +8,7 @@
 //   4. scan the output and fail if any secret value is found.
 // Secrets reach the live app as Cloudflare secrets instead (npm run cf:secrets).
 //
-// Usage: npm run cf:build -- https://b2b-crm.<you>.workers.dev
+// Usage: npm run cf:build -- https://<your-app>.<your-subdomain>.workers.dev
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -28,7 +28,7 @@ if (!existsSync(".env.local")) throw new Error(".env.local not found");
 
 const env = parseEnv(readFileSync(".env.local", "utf8")) as Record<string, string>;
 const site = (process.argv.find((a) => a.startsWith("https://")) ?? "").replace(/\/$/, "");
-if (!site) throw new Error("Pass the live address: npm run cf:build -- https://b2b-crm.<you>.workers.dev");
+if (!site) throw new Error("Pass the live address: npm run cf:build -- https://<your-app>.<your-subdomain>.workers.dev");
 
 const publicVars = {
   NEXT_PUBLIC_SUPABASE_URL: env.NEXT_PUBLIC_SUPABASE_URL,

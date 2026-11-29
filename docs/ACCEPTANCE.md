@@ -1,6 +1,6 @@
 # Trellis: acceptance results
 
-Live site: https://your-app.your-subdomain.workers.dev (Cloudflare Workers **Free**, running in Singapore next to the Supabase database).
+Hosting: Cloudflare Workers **Free**, running in Singapore next to the Supabase database.
 Tested on 26 Nov 2026 on the live site, except where noted. Owner checks are marked "confirmed by owner".
 
 ## Open item
@@ -48,7 +48,7 @@ What to do if Error 1102 becomes regular: see README → "If you see Error 1102"
 ## Other checks
 
 - **Security:** 45 automated checks against the live database pass. Logged-out visitors and removed people see nothing, members see only their projects, and no table or function is open to logged-out visitors.
-- **Address:** Supabase Site URL, Redirect URLs and the Vault digest address all point at https://your-app.your-subdomain.workers.dev, checked directly in Supabase. The old b2b-crm address is deleted.
+- **Address:** Supabase Site URL, Redirect URLs and the Vault digest address all point at the live address, checked directly in Supabase. The old address is deleted.
 - **Email:** confirmed by owner that the clean test digest in the new design looks good.
 - **Secrets:** each build is scanned and blocked if any secret value is in the uploaded bundle.
 

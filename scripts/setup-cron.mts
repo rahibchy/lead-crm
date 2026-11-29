@@ -1,12 +1,12 @@
 // Stores the digest URL + secret in Supabase Vault so the daily 08:00 job can call the app.
-// Usage (after deploying): npm run cron:setup -- https://your-app.vercel.app
-//        npm run cron:setup -- https://your-app.vercel.app --run-now   (also fires it once, to test)
+// Usage (after deploying): npm run cron:setup -- https://<your-app>.<your-subdomain>.workers.dev
+//        npm run cron:setup -- https://<your-app>.<your-subdomain>.workers.dev --run-now   (also fires it once, to test)
 import postgres from "postgres";
 
 const site = (process.argv.find((a) => a.startsWith("http")) ?? process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
 const secret = process.env.CRON_SECRET;
 if (!site.startsWith("https://")) {
-  console.error("Give your deployed address, e.g.: npm run cron:setup -- https://your-app.vercel.app");
+  console.error("Give your deployed address, e.g.: npm run cron:setup -- https://<your-app>.<your-subdomain>.workers.dev");
   process.exit(1);
 }
 if (!secret) {
