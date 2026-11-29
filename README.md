@@ -1,5 +1,7 @@
 # Trellis: lead CRM
 
+[![CI](https://github.com/rahibchy/lead-crm/actions/workflows/ci.yml/badge.svg)](https://github.com/rahibchy/lead-crm/actions/workflows/ci.yml)
+
 An internal CRM for tracking B2B leads across several products. Every lead has an owner, a stage, a dated next step and a full history, and each teammate gets a morning email of overdue and due-today follow-ups. Launched in November 2026 and used by an internal sales and business development team.
 
 | Home: today's follow-ups | Dashboard |

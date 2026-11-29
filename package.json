@@ -7,7 +7,7 @@
     "dev": "next dev",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mts",
     "test:security": "node --env-file=.env.local scripts/test-security.mts",
     "seed": "node --env-file=.env.local scripts/seed.mts",
