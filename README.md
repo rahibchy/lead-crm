@@ -13,6 +13,12 @@ It runs on free plans: **Supabase** (Postgres database and logins), **Cloudflare
 - The daily digest records a send only after it succeeds, and a 08:10 retry emails only the people the 08:00 run missed.
 - CSV and Excel import with column matching, Bangladeshi date and amount formats, and duplicate warnings.
 
+**Screenshots (demo data)**
+
+| Home: today's follow-ups | Dashboard |
+|---|---|
+| ![Home](docs/home.jpg) | ![Dashboard](docs/dashboard.jpg) |
+
 The rest of this README is the setup and operations guide written for the team.
 
 ---
