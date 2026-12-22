@@ -50,7 +50,7 @@ async function count(c: SupabaseClient, table: string, filter?: [string, string]
 
 try {
   const { count: profiles } = await admin.from("profiles").select("*", { count: "exact", head: true });
-  if (!profiles) throw new Error("Create your own admin account first (README step 'Create your login'), then run this test.");
+  if (!profiles) throw new Error("Create your own admin account first (docs/OPERATIONS.md, section 2), then run this test.");
 
   // --- catalog guard: nothing in `public` is ever open to logged-out visitors ---
   if (process.env.DATABASE_URL) {

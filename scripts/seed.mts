@@ -31,7 +31,7 @@ const { data: owner } = await admin
   .order("created_at")
   .limit(1)
   .maybeSingle();
-if (!owner) throw new Error("Create your admin login first (README step 3).");
+if (!owner) throw new Error("Create your admin login first (docs/OPERATIONS.md, section 2).");
 
 const { data: project, error: pErr } = await admin.from("projects").insert({ name: "Demo project", is_demo: true }).select().single();
 if (pErr) throw pErr;

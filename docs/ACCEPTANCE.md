@@ -18,7 +18,7 @@ Tested on 26 Nov 2026 on the live site, except where noted. Owner checks are mar
 | **Refused with Error 1102** | **2**: the 200-lead list page and its tab-icon request, in the same second, during a deliberately fast burst (9 heavy page loads in 30 seconds). A reload worked straight away. |
 | Fixes made after measuring | link pre-loading off (one board view was causing ~470 requests); tab icon served as a static file; 08:10 retry for the daily email |
 
-What to do if Error 1102 becomes regular: see README → "If you see Error 1102" (upgrade to Workers Paid, $5/month, no code changes).
+What to do if Error 1102 becomes regular: see the [operations guide](OPERATIONS.md#if-you-see-error-1102) (upgrade to Workers Paid, $5/month, no code changes).
 
 ## Acceptance tests
 
@@ -43,7 +43,7 @@ What to do if Error 1102 becomes regular: see README → "If you see Error 1102"
 | Board (200 cards) | 3 of 3 loaded | 116–121 ms | 0.18–0.29 s |
 | List (200 rows) | 4 loaded, **1 refused (Error 1102)** | 100–123 ms (one at 449 ms) | 0.18–0.98 s |
 | Dashboard | 3 of 3 loaded | 24–33 ms | 0.07–0.15 s |
-| Export CSV | 200 rows + header | runs in the browser (no server CPU) | — |
+| Export CSV | 200 rows + header | runs in the browser (no server CPU) | n/a |
 
 ## Other checks
 

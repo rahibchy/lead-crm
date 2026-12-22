@@ -12,7 +12,7 @@ import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui";
 
 type Dup = { id: string; company_name: string; email: string | null };
 
-/** Floating "+ Lead" button on every page (and the N key). Only company + stage are required. */
+/** Floating "+ Lead" button on Home, board and leads list (and the N key on every page). Only company + stage are required. */
 export function QuickAdd(props: NavProps) {
   const router = useRouter();
   const { current } = useCurrentProject(props);

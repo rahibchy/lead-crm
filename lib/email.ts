@@ -5,7 +5,7 @@ export type SendResult = { ok: true; id: string; via: "resend" | "smtp" } | { ok
 
 /**
  * Sends one email. Uses SMTP (e.g. Gmail) when SMTP_HOST is set, otherwise Resend.
- * Switching provider is only a matter of environment variables (see README).
+ * Switching provider is only a matter of environment variables (see docs/OPERATIONS.md).
  */
 export async function sendEmail(mail: Mail): Promise<SendResult> {
   const from = process.env.EMAIL_FROM || "Trellis <onboarding@resend.dev>";

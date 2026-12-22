@@ -6,7 +6,7 @@ import path from "node:path";
 
 const url = process.env.DATABASE_URL;
 if (!url) {
-  console.error("DATABASE_URL is missing. Paste it into .env.local (see README, step 'Connect Supabase').");
+  console.error("DATABASE_URL is missing. Paste it into .env.local (see docs/OPERATIONS.md, section 2).");
   process.exit(1);
 }
 

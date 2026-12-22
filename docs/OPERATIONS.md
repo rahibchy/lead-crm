@@ -32,7 +32,7 @@ Written for the team that runs Trellis day to day. For what the product is and w
 - **Home**: your overdue and today's follow-ups, with one-tap rescheduling.
 - **Daily digest email** at 08:00 Dhaka time.
 - **Dashboard**: leads and value per stage, open pipeline, won value, win rate.
-- **+ Lead** button on every page (or press **N** on a keyboard). Only company name and stage are required.
+- **+ Lead** button on Home, the board and the leads list, or press **N** on any page. Only company name and stage are required.
 - **Settings**: rename, reorder, add and delete stages; add custom fields (text, number, date, dropdown); change the currency (BDT by default).
 
 ## 1. One-time setup (on your computer)
@@ -121,7 +121,7 @@ npm run cf:deploy
 
 ## 5. The 08:00 daily email
 
-Supabase's built-in scheduler calls Trellis every day at **08:00 Asia/Dhaka** (02:00 UTC) and again at **08:10** as a retry. A digest is recorded only after it was actually sent, so the retry emails exactly the people the 08:00 run missed (for example if Cloudflare refused that request), and nobody gets two. Each email lists up to 15 overdue and 15 due-today follow-ups, with a link to the rest. Its address and secret are stored encrypted in Supabase Vault. If the address ever changes, run:
+Supabase's built-in scheduler calls Trellis every day at **08:00 Asia/Dhaka** (02:00 UTC) and again at **08:10** as a retry. A digest is recorded only after it was actually sent, so the retry emails the people the 08:00 run missed (for example if Cloudflare refused that request). The one exception: if a run is cut off between sending and recording, that person could get it twice. Each email lists up to 15 overdue and 15 due-today follow-ups, with a link to the rest. Its address and secret are stored encrypted in Supabase Vault. If the address ever changes, run:
 
 ```powershell
 npm run cf:build -- https://NEW-ADDRESS

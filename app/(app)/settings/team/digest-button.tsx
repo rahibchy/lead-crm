@@ -11,7 +11,7 @@ export function DigestButton({ recipients }: { recipients: "admins" | "all" }) {
       <h2 className="font-semibold">Daily digest email</h2>
       <p className="text-sm text-muted">
         Every day at 08:00 (Dhaka) each {recipients === "all" ? "teammate" : "admin"} gets an email listing their overdue and
-        today&apos;s follow-ups. {recipients === "admins" ? "Teammates are not emailed until a domain is set up (see README)." : ""}
+        today&apos;s follow-ups. {recipients === "admins" ? "Teammates are not emailed until a domain is set up (see docs/OPERATIONS.md)." : ""}
       </p>
       {result.error ? <Alert>{result.error}</Alert> : null}
       {result.message ? <Alert tone="success">{result.message}</Alert> : null}
