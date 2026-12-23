@@ -63,7 +63,7 @@ async function makeProject(name: string, withIndustry = true) {
       company_name: `Load Test Company ${String(i + 1).padStart(4, "0")} Ltd`,
       contact_name: `Contact Person ${i + 1}`,
       email: `lead${i + 1}@loadtest.example`,
-      phone: `+8801711${String(100000 + i)}`,
+      phone: `+8801000${String(100000 + i)}`,
       deal_value: ((i * 37) % 50 + 1) * 10000,
       source: ["Referral", "LinkedIn", "Website", "Event", "Cold email"][i % 5],
       tags: [["hot"], ["fintech"], ["follow-up", "q1"], [], ["enterprise"]][i % 5],

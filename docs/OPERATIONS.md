@@ -173,7 +173,7 @@ Go to **Settings → Team** (Admin only).
   - Dates can be `2026-11-26`, `26/11/2026` or real Excel dates.
   - Amounts like `Tk. 5,000` or `50,000/-` are understood.
   - Lost rows without a reason are marked "Imported as lost (no reason given)".
-  - Try `samples/sample-leads.xlsx` (20 rows).
+  - Try `samples/sample-leads.xlsx` (20 made-up rows). Its follow-up dates count from the day the file was built; `npm run sample:xlsx` rebuilds it with fresh dates. One unknown stage and one Lost row without a reason are there on purpose, to show the warnings.
 - **Export**: **Leads → Export CSV** saves exactly what the list shows (current search, filters and sort). The file opens directly in Excel: Bangla text, ৳ and phone numbers come through correctly.
 - **Backups**: once a week (or before big changes), open each project's **Leads** page, clear the filters, and click **Export CSV**. Keep the files in Google Drive or OneDrive. The free Supabase plan has **no automatic backups**.
 
@@ -182,7 +182,9 @@ Go to **Settings → Team** (Admin only).
 ```powershell
 npm run seed
 ```
-This adds a **Demo project** with 10 sample leads across all stages.
+This adds a **Demo project** with 20 made-up leads across all stages, each with a dated history. Dates are set relative to the day you run it.
+
+The demo leads belong to the first admin, so their due follow-ups also appear in that person's daily email until you remove them.
 
 ```powershell
 npm run seed:remove

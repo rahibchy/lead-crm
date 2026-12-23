@@ -4,9 +4,14 @@
 
 An internal CRM, built at TechGarlic and launched in November 2026, that gives every B2B lead an owner, a stage, a dated next step and a full history.
 
-![Dashboard with demo data: lead count, open pipeline, won value, win rate and leads per stage](docs/dashboard.jpg)
+![Dashboard with demo data: lead count, open pipeline, won value, win rate, leads per stage and lost reasons](docs/dashboard.jpg)
 
-<sub>Demo data. The live app is internal, so there is no public link.</sub>
+| Board | Lead | Home |
+|---|---|---|
+| [![Board with demo leads in columns by stage](docs/board.jpg)](docs/board.jpg) | [![One demo lead with its details and activity history](docs/lead.jpg)](docs/lead.jpg) | [![Home page with overdue and due-today demo follow-ups](docs/home.jpg)](docs/home.jpg) |
+| Leads by stage; the Lost column scrolls in from the right. | One lead, with its details and history. | Follow-ups that are overdue or due today. |
+
+<sub>All screenshots show demo data: the companies and people are made up. The live app is internal, so there is no public link.</sub>
 
 | | |
 |---|---|
@@ -23,7 +28,7 @@ An internal CRM, built at TechGarlic and launched in November 2026, that gives e
 - **Projects:** each product has its own leads, stages and custom fields.
 - **Dashboard:** leads and value per stage, open pipeline, won value and win rate.
 - **Import:** CSV or Excel, with column matching, local dates and amounts (`26/11/2026`, `Tk. 5,000`, `50,000/-`) and a preview before anything is saved.
-- **Daily email:** overdue and due-today follow-ups at 08:00, with a retry at 08:10. It goes to admins by default, and to everyone once a sending domain is set up.
+- **Daily email:** overdue and due-today follow-ups at 08:00, with a retry at 08:10. Whoever runs the app chooses who gets it: admins only (the default) or everyone on the team. Emailing everyone needs a [sending domain or SMTP account](docs/OPERATIONS.md#email-switching-to-gmail-or-your-own-domain-later).
 - **Team access:** Admin and Member roles, access per project, and removal that takes effect on the next click.
 
 ## How it works
@@ -73,7 +78,7 @@ cp .env.example .env.local
 
 ```bash
 npm run db:migrate    # create tables and security rules
-npm run seed          # optional: a demo project with 10 made-up leads
+npm run seed          # optional: a demo project with 20 made-up leads
 npm run dev           # http://localhost:3000
 ```
 
