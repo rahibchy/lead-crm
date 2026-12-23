@@ -34,7 +34,7 @@ const rows = leads.map(([company, contact, industry, amount, status, inDays, sou
   "Company": company,
   "Contact Person": contact,
   "E-mail": `${contact.replace(/^Dr\. /, "").split(" ")[0].toLowerCase()}@${company.toLowerCase().replace(/[^a-z]/g, "")}.example`,
-  "Mobile": `+8801000000${101 + i}`, // +880 10 is a prefix no operator uses
+  "Mobile": `+8801000000${101 + i}`, // +880 10 was listed as unassigned in December 2026
   "Amount (BDT)": amount,
   "Status": status,
   "Industry": industry,
