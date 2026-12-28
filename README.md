@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/rahibchy/lead-crm/actions/workflows/ci.yml/badge.svg)](https://github.com/rahibchy/lead-crm/actions/workflows/ci.yml)
 
-A CRM I built for a need that came up at work. It launched in November 2026 and gives every B2B lead an owner, a stage, a dated next step and a full history.
+A CRM I built in November 2026 for a need that came up at work. We are piloting it with new demo requests. It gives every B2B lead an owner, a stage, a dated next step and a full history.
 
 ![Dashboard with demo data: lead count, open pipeline, won value, win rate, leads per stage and lost reasons](docs/dashboard.jpg)
 
