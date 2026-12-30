@@ -28,11 +28,13 @@ export async function runDigest({ force = false }: { force?: boolean } = {}): Pr
 
   let q = db.from("profiles").select("id, email, full_name, role").eq("active", true);
   if (!everyone) q = q.eq("role", "admin");
-  const { data: people } = await q;
+  const { data: people, error: peopleError } = await q;
+  // A failed read must not be reported as "nothing due".
+  if (peopleError) throw new Error(peopleError.message);
   if (!people?.length) return report;
 
   type DueLead = { id: string; project_id: string; stage_id: string; company_name: string; next_step: string | null; next_follow_up: string | null; owner_id: string | null };
-  const [leads, { data: projects }, { data: members }] = await Promise.all([
+  const [leads, { data: projects, error: projectsError }, { data: members, error: membersError }] = await Promise.all([
     fetchAll<DueLead>((from, to) =>
       db
         .from("leads")
@@ -46,6 +48,8 @@ export async function runDigest({ force = false }: { force?: boolean } = {}): Pr
     db.from("projects").select("id, name, archived"),
     db.from("project_members").select("project_id, user_id"),
   ]);
+  const readError = projectsError ?? membersError;
+  if (readError) throw new Error(readError.message);
   const stageIds = [...new Set((leads ?? []).map((l) => l.stage_id))];
   const { data: stages } = stageIds.length ? await db.from("stages").select("id, name").in("id", stageIds) : { data: [] };
   const stageName = new Map((stages ?? []).map((s) => [s.id, s.name]));

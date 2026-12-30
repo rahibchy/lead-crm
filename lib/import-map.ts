@@ -1,5 +1,6 @@
 import type { CustomField, Json, Stage } from "@/lib/database.types";
 import type { Person } from "@/lib/workspace";
+import { unwrap } from "./csv.ts";
 
 export type Target =
   | ""
@@ -42,7 +43,7 @@ const norm = (s: string) =>
 export function guessMapping(headers: string[], fields: CustomField[]): Target[] {
   const used = new Set<Target>();
   return headers.map((h) => {
-    const n = norm(h);
+    const n = norm(unwrap(h));
     const custom = fields.find((f) => norm(f.label) === n || norm(f.key) === n);
     let t: Target = custom ? `custom:${custom.key}` : "";
     if (!t) t = STANDARD_TARGETS.find((s) => s.synonyms.some((syn) => norm(syn) === n))?.value ?? "";
@@ -70,6 +71,9 @@ export function parseDate(v: unknown): string | null {
   const t = Date.parse(s);
   if (!isNaN(t)) {
     const d = new Date(t);
+    // Date.parse turns "31 Feb" into 3 March; refuse a day that didn't survive.
+    const day = s.match(/(?<![\d:])\d{1,2}(?![\d:])/);
+    if (day && +day[0] !== d.getDate()) return null;
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   }
   return null;
@@ -79,14 +83,19 @@ function valid(y: number, mo: number, d: number) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d ? `${y}-${pad(mo)}-${pad(d)}` : null;
 }
 
-/** "BDT 1,50,000", "৳150000", "$1,200.50" -> number; null if not a number. */
+/**
+ * "BDT 1,50,000", "৳150000", "$1,200.50" -> number. Null for anything but one plain number, so that
+ * "5 lakh", "150k" and "10,000-20,000" are reported instead of being saved as 5, 150 and 10000.
+ */
+const MONEY = "bdt|tk\\.?|taka|৳|usd|us\\$|\\$|eur|€|gbp|£|inr|rs\\.?|₹";
+const PLAIN_NUMBER = new RegExp(`^(?:${MONEY})?\\s*(-?\\d+(?:\\.\\d+)?)\\s*(?:/[-=])?\\s*(?:${MONEY})?\\s*(?:/[-=])?$`, "i");
 export function parseNumber(v: unknown): number | null {
   if (v === null || v === undefined || v === "") return null;
   if (typeof v === "number") return isFinite(v) ? v : null;
   // "Tk. 5,000" -> 5000, "BDT 1,50,000" -> 150000, "50,000/-" -> 50000, "$1,200.50" -> 1200.5
-  const m = String(v).replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
+  const m = String(v).replace(/,/g, "").trim().match(PLAIN_NUMBER);
   if (!m) return null;
-  const n = Number(m[0]);
+  const n = Number(m[1]);
   return isFinite(n) ? n : null;
 }
 
@@ -117,7 +126,8 @@ export function prepareRows(
   let lostNoReason = 0;
   const base = -Date.now() / 1000;
 
-  data.forEach((cells, i) => {
+  data.forEach((raw, i) => {
+    const cells = raw.map((c) => (typeof c === "string" ? unwrap(c.trim()) : c));
     const rowNo = i + 2; // +1 header, +1 human counting
     if (cells.every((c) => c === null || c === undefined || String(c).trim() === "")) return; // blank line
     const get = (t: Target) => {
@@ -127,7 +137,7 @@ export function prepareRows(
     const text = (t: Target) => {
       const v = get(t);
       if (v === undefined || v === null || String(v).trim() === "") return null;
-      return String(v).trim().replace(/^="(.*)"$/, "$1"); // unwrap ="+880…" from our own CSV export
+      return String(v).trim();
     };
 
     const company = text("company_name");
@@ -153,7 +163,8 @@ export function prepareRows(
     }
 
     const valueRaw = get("deal_value");
-    const value = parseNumber(valueRaw);
+    let value = parseNumber(valueRaw);
+    if (value !== null && value >= 1e12) value = null; // too big for the database column, which would refuse the whole file
     if (valueRaw !== undefined && valueRaw !== "" && (value === null || value < 0)) badNumbers++;
 
     const fuRaw = get("next_follow_up");

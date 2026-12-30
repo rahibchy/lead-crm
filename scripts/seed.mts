@@ -291,6 +291,8 @@ const stageId = (name: StageName) => stages.find((s) => s.name === name)!.id;
 // triggers write the history. They stamp every entry "now" and "System", so each step's entries are
 // then given the demo date and the owner's name.
 async function addLead(l: DemoLead, i: number) {
+  const followUp = l.followUp === undefined ? null : workday(l.followUp);
+  const endsLost = l.history.some(([, , change]) => "move" in change && change.move === "Lost");
   const { data: lead, error } = await admin
     .from("leads")
     .insert({
@@ -306,7 +308,7 @@ async function addLead(l: DemoLead, i: number) {
       owner_id: owner!.id,
       notes: l.background ?? null,
       next_step: l.nextStep ?? null,
-      next_follow_up: l.followUp === undefined ? null : workday(l.followUp),
+      next_follow_up: endsLost ? null : followUp, // moving to Lost clears it, so it is set in that step
       custom: { industry: l.industry },
       board_position: i,
     })
@@ -321,7 +323,10 @@ async function addLead(l: DemoLead, i: number) {
       const { error: nErr } = await admin.from("activities").insert({ lead_id: lead.id, project_id: project.id, type: "note", body: change.note });
       if (nErr) throw nErr;
     } else if ("move" in change || "edit" in change) {
-      const patch = "move" in change ? { stage_id: stageId(change.move), lost_reason: change.reason ?? null } : change.edit;
+      const patch =
+        "move" in change
+          ? { stage_id: stageId(change.move), lost_reason: change.reason ?? null, ...(change.move === "Lost" ? { next_follow_up: followUp } : {}) }
+          : change.edit;
       const { error: uErr } = await admin.from("leads").update(patch).eq("id", lead.id);
       if (uErr) throw uErr;
     }

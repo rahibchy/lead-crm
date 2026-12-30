@@ -71,7 +71,10 @@ export function renderDigest(name: string, items: DigestItem[], today: string, s
   const dueToday = items.filter((i) => i.next_follow_up === today);
   const first = name.split(/[\s@]/)[0] || "there";
   const count = `${items.length} follow-up${items.length === 1 ? "" : "s"}`;
-  const subject = `${count} due today${overdue.length ? ` · ${overdue.length} overdue` : ""}`;
+  const n = dueToday.length;
+  const subject = !n
+    ? `${count} overdue`
+    : `${n} follow-up${n === 1 ? "" : "s"} due today${overdue.length ? ` · ${overdue.length} overdue` : ""}`;
   const preheader = overdue.length
     ? `${overdue.length} overdue, ${dueToday.length} due today. First up: ${overdue[0].company_name}.`
     : `${dueToday.length} due today. First up: ${dueToday[0]?.company_name ?? ""}.`;

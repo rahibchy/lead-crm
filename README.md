@@ -82,7 +82,7 @@ npm run seed          # optional: a demo project with 20 made-up leads
 npm run dev           # http://localhost:3000
 ```
 
-`npm run lint` and `npm run typecheck` run in CI. `npm run test:security` runs the security checks against your own database, with temporary users that it deletes afterwards.
+`npm run lint`, `npm run typecheck` and `npm test` run in CI. `npm run test:security` runs the security checks against your own database, with temporary users that it deletes afterwards.
 
 ## Project structure
 
@@ -99,6 +99,6 @@ docs/                  operations guide, acceptance report, screenshots
 ## Limitations
 
 - On free hosting, a page can occasionally be refused during a burst of heavy use.
-- The free Supabase plan has no automatic backups, so the team exports to CSV.
+- The free Supabase plan has no automatic backups. The full backup is a manual `pg_dump` ([how](docs/OPERATIONS.md#importing-and-exporting-and-backups)); the CSV export leaves out notes and history.
 - Lead lists are loaded whole. This was tested with 200 leads, about two years of volume for this team.
-- There are no automated interface tests. CI covers linting and types.
+- There are no automated interface tests. CI covers linting, types and a few tests of the import, export, redirect and email logic.

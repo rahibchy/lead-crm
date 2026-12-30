@@ -42,7 +42,7 @@ async function Home() {
   ]);
   const stageIds = [...new Set((leads ?? []).map((l) => l.stage_id))];
   const { data: stages } = stageIds.length
-    ? await supabase.from("stages").select("id, name, kind").in("id", stageIds)
+    ? await supabase.from("stages").select("id, name").in("id", stageIds)
     : { data: [] };
   const stage = new Map((stages ?? []).map((s) => [s.id, s]));
   const project = new Map((projects ?? []).map((p) => [p.id, p]));
@@ -60,7 +60,6 @@ async function Home() {
       nextStep: l.next_step,
       date: l.next_follow_up!,
       stage: stage.get(l.stage_id)?.name ?? "",
-      stageKind: stage.get(l.stage_id)?.kind ?? "open",
       ownerId: l.owner_id,
       ownerName: l.owner_id ? person.get(l.owner_id) ?? "Former teammate" : null,
     }));

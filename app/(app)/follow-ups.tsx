@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { friendlyError } from "@/lib/errors";
-import type { StageKind } from "@/lib/database.types";
 import { Alert, Badge, Button, Card, Input, cn } from "@/components/ui";
 import { FollowUpBadge } from "@/components/lead-bits";
 
@@ -18,7 +17,6 @@ export type FollowUpItem = {
   nextStep: string | null;
   date: string;
   stage: string;
-  stageKind: StageKind;
   ownerId: string | null;
   ownerName: string | null;
 };

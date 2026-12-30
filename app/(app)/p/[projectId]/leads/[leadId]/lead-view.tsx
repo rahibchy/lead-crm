@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { friendlyError } from "@/lib/errors";
+import { keepEdits } from "@/lib/form-merge";
 import { formatMoney } from "@/lib/format";
 import { formatDateTime, timeAgo } from "@/lib/dates";
 import type { Activity, CustomField, Json, Lead, Stage } from "@/lib/database.types";
@@ -319,11 +320,19 @@ function DetailsForm({ lead, fields, owners, people, isAdmin, sources, tagOption
   const router = useRouter();
   const initial = useMemo(() => initialValues(lead, fields), [lead, fields]);
   const [values, setValues] = useState(initial);
+  // `base` is what the user's edits are measured against; `seen` spots fresh data from the server.
+  const [base, setBase] = useState(initial);
+  const [seen, setSeen] = useState(initial);
+  if (seen !== initial) {
+    setSeen(initial);
+    setBase(initial);
+    setValues(keepEdits(values, base, initial));
+  }
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const dirty = Object.keys(values).some((k) => values[k] !== initial[k]);
+  const dirty = Object.keys(values).some((k) => values[k] !== base[k]);
   const set = (k: string) => (e: { target: { value: string } }) => {
     setSaved(false);
     setValues((v) => ({ ...v, [k]: e.target.value }));
@@ -336,43 +345,52 @@ function DetailsForm({ lead, fields, owners, people, isAdmin, sources, tagOption
   function buildPatch() {
     const patch: Record<string, unknown> = {};
     const plain = ["company_name", "contact_name", "email", "phone", "source", "next_step", "next_follow_up", "notes", "owner_id"] as const;
-    for (const k of plain) if (values[k] !== initial[k]) patch[k] = values[k].trim() === "" ? null : values[k];
-    if (values.deal_value !== initial.deal_value) {
+    for (const k of plain) if (values[k] !== base[k]) patch[k] = values[k].trim() === "" ? null : values[k];
+    if (values.deal_value !== base.deal_value) {
       const n = values.deal_value.replace(/[, ]/g, "");
       if (n && (isNaN(Number(n)) || Number(n) < 0)) throw new Error("Deal value must be a positive number.");
       patch.deal_value = n ? Number(n) : null;
     }
-    if (values.tags !== initial.tags) patch.tags = values.tags.split(",").map((t) => t.trim()).filter(Boolean);
-    const customChanged = fields.some((f) => values[`custom:${f.key}`] !== initial[`custom:${f.key}`]);
-    if (customChanged) {
-      const custom: Record<string, Json> = { ...(lead.custom ?? {}) };
-      for (const f of fields) {
-        const raw = values[`custom:${f.key}`].trim();
-        if (!raw) delete custom[f.key];
-        else if (f.type === "number") {
-          const n = Number(raw.replace(/[, ]/g, ""));
-          if (isNaN(n)) throw new Error(`${f.label} must be a number.`);
-          custom[f.key] = n;
-        } else custom[f.key] = raw;
-      }
-      patch.custom = custom;
+    if (values.tags !== base.tags) patch.tags = values.tags.split(",").map((t) => t.trim()).filter(Boolean);
+    const custom: Record<string, Json> = {}; // only what changed; null clears
+    for (const f of fields) {
+      const k = `custom:${f.key}`;
+      if (values[k] === base[k]) continue;
+      const raw = values[k].trim();
+      if (!raw) custom[f.key] = null;
+      else if (f.type === "number") {
+        const n = Number(raw.replace(/[, ]/g, ""));
+        if (isNaN(n)) throw new Error(`${f.label} must be a number.`);
+        custom[f.key] = n;
+      } else custom[f.key] = raw;
     }
     if (patch.company_name === null) throw new Error("Company name can't be empty.");
-    return patch;
+    return { patch, custom };
   }
 
   const onSave = () =>
     start(async () => {
       setError("");
-      let patch: Record<string, unknown>;
+      let changes: ReturnType<typeof buildPatch>;
       try {
-        patch = buildPatch();
+        changes = buildPatch();
       } catch (e) {
         return setError((e as Error).message);
       }
-      if (!Object.keys(patch).length) return;
-      const { error: err } = await createClient().from("leads").update(patch as Partial<Lead>).eq("id", lead.id);
-      if (err) return setError(friendlyError(err));
+      const { patch, custom } = changes;
+      const hasPatch = Object.keys(patch).length > 0;
+      const hasCustom = Object.keys(custom).length > 0;
+      if (!hasPatch && !hasCustom) return;
+      const supabase = createClient();
+      if (hasPatch) {
+        const { error: err } = await supabase.from("leads").update(patch as Partial<Lead>).eq("id", lead.id);
+        if (err) return setError(friendlyError(err));
+      }
+      if (hasCustom) {
+        const { error: err } = await supabase.rpc("merge_lead_custom", { p_lead: lead.id, p_changes: custom });
+        if (err) return setError(friendlyError(err));
+      }
+      setBase(values);
       setSaved(true);
       router.refresh();
     });
@@ -447,7 +465,7 @@ function DetailsForm({ lead, fields, owners, people, isAdmin, sources, tagOption
 
         <div className={cn("flex flex-wrap items-center gap-2", dirty && "sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:p-0")}>
           <Button type="submit" disabled={pending || !dirty}>{pending ? "Saving…" : "Save changes"}</Button>
-          {dirty ? <Button type="button" variant="ghost" onClick={() => setValues(initial)}>Discard</Button> : null}
+          {dirty ? <Button type="button" variant="ghost" onClick={() => { setValues(initial); setBase(initial); }}>Discard</Button> : null}
           {isAdmin ? (
             <Button type="button" variant="ghost" className="ml-auto text-danger" onClick={() => setConfirmDelete(true)}>Delete lead</Button>
           ) : null}

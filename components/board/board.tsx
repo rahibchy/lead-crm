@@ -1,5 +1,6 @@
 "use client";
 import Link from "@/components/link";
+import { useRouter } from "next/navigation";
 import { memo, useMemo, useState } from "react";
 import {
   DndContext,
@@ -48,6 +49,7 @@ function positionAt(column: LeadRow[], index: number) {
 }
 
 export function Board({ projectId, stages, leads: serverLeads, people, currency, today, meId }: Props) {
+  const router = useRouter();
   const [leads, setLeads] = useState(serverLeads);
   const [prevServer, setPrevServer] = useState(serverLeads);
   if (prevServer !== serverLeads) {
@@ -98,10 +100,23 @@ export function Board({ projectId, stages, leads: serverLeads, people, currency,
     );
     const patch: { stage_id: string; board_position: number; lost_reason?: string } = { stage_id: stageId, board_position: position };
     if (lostReason) patch.lost_reason = lostReason;
-    const { error: err } = await createClient().from("leads").update(patch).eq("id", lead.id);
+    // Only if the lead is still in the stage this screen shows: an old board must not undo a colleague's move.
+    const { data, error: err } = await createClient()
+      .from("leads")
+      .update(patch)
+      .eq("id", lead.id)
+      .eq("stage_id", lead.stage_id)
+      .select("id, next_follow_up");
     if (err) {
       setLeads(before);
       setError(friendlyError(err, "Couldn't move the lead. Please try again."));
+    } else if (!data.length) {
+      setLeads(before);
+      setError(`Someone else moved or deleted ${lead.company_name}. The board has been refreshed.`);
+      router.refresh();
+    } else {
+      // the database clears the date when a lead moves to Lost
+      setLeads((ls) => ls.map((l) => (l.id === lead.id ? { ...l, next_follow_up: data[0].next_follow_up } : l)));
     }
   }
 

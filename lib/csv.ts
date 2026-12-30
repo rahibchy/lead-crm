@@ -13,6 +13,9 @@ export function toCsv(rows: (string | number | null | undefined)[][]): string {
   return "﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }
 
+/** Undoes the two marks toCsv adds (="…" and a leading '), so our own export imports unchanged. */
+export const unwrap = (s: string) => s.replace(/^="(.*)"$/, "$1").replace(/^'(?=[=+\-@\t\r])/, "");
+
 export function downloadText(filename: string, text: string, type = "text/csv;charset=utf-8") {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");

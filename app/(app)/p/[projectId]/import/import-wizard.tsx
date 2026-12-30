@@ -12,7 +12,7 @@ import { Alert, Button, Card, Select } from "@/components/ui";
 type Props = { projectId: string; stages: Stage[]; fields: CustomField[]; owners: Person[]; meId: string };
 type Sheet = { fileName: string; headers: string[]; data: unknown[][] };
 
-const MAX_ROWS = 5000;
+const MAX_ROWS = 2000; // one insert has to finish within the database's 8-second limit
 
 export function ImportWizard({ projectId, stages, fields, owners, meId }: Props) {
   const router = useRouter();
@@ -61,20 +61,20 @@ export function ImportWizard({ projectId, stages, fields, owners, meId }: Props)
     if (!prepared?.rows.length) return;
     setBusy(true);
     setError("");
-    const supabase = createClient();
-    let created = 0;
-    for (let i = 0; i < prepared.rows.length; i += 200) {
-      const batch = prepared.rows.slice(i, i + 200);
-      const { error: err, count } = await supabase.from("leads").insert(batch as never, { count: "exact" });
-      if (err) {
-        setBusy(false);
-        setError(`${friendlyError(err)} ${created} lead(s) were imported before the error.`);
-        router.refresh();
-        return;
-      }
-      created += count ?? batch.length;
-    }
+    // One insert, so either every row is saved or none is and retrying can't create duplicates.
+    const { error: err, count } = await createClient().from("leads").insert(prepared.rows as never, { count: "exact" });
     setBusy(false);
+    if (err) {
+      // No error code means the request itself failed, so we can't know whether the rows were saved.
+      setError(
+        err.code
+          ? `${friendlyError(err)} Nothing was imported.${err.code === "57014" ? " Try a smaller file." : ""}`
+          : "The connection dropped. Check the lead list before importing again.",
+      );
+      router.refresh();
+      return;
+    }
+    const created = count ?? prepared.rows.length;
     setDone({ created, skipped: prepared.skipped.length });
     router.refresh();
   }

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { friendlyError } from "@/lib/errors";
 
 export type FormState = { error?: string; message?: string };
 
@@ -71,7 +72,11 @@ export async function setAccess(userId: string, active: boolean): Promise<FormSt
   });
   if (banError) return { error: banError.message };
   const { error } = await admin.from("profiles").update({ active }).eq("id", userId);
-  if (error) return { error: error.message };
+  if (error) {
+    // the database refused (e.g. last admin): don't leave them banned
+    if (!active) await admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
+    return { error: friendlyError(error) };
+  }
   revalidatePath("/settings/team");
   return { message: active ? "Access restored." : "Access removed. They are logged out on their next click." };
 }
@@ -86,7 +91,7 @@ export async function setRole(userId: string, role: "admin" | "member"): Promise
     return { error: (e as Error).message };
   }
   const { error } = await admin.from("profiles").update({ role }).eq("id", userId);
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyError(error) };
   revalidatePath("/settings/team");
   return { message: "Role updated." };
 }
@@ -124,7 +129,12 @@ export async function setProjects(userId: string, projectIds: string[]): Promise
 export async function sendDigestNow(): Promise<FormState> {
   await requireAdmin();
   const { runDigest } = await import("@/lib/digest");
-  const r = await runDigest({ force: true });
+  let r;
+  try {
+    r = await runDigest({ force: true });
+  } catch (e) {
+    return { error: `Couldn't run the digest: ${(e as Error).message}` };
+  }
   if (r.failed.length) return { error: `Sending failed: ${r.failed.map((f) => `${f.email}: ${f.error}`).join("; ")}` };
   const sent = r.sent.map((s) => `${s.email} (${s.items} follow-up${s.items === 1 ? "" : "s"})`).join(", ");
   const skipped = r.skipped.length ? ` Skipped: ${r.skipped.map((s) => `${s.email} (${s.reason})`).join(", ")}.` : "";

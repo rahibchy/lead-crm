@@ -163,7 +163,7 @@ function FieldRow({
       {confirming ? (
         <div className="ml-7 space-y-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm">
           <p>
-            Remove <strong>{field.label}</strong> from the lead form? Values already entered are kept in the database but hidden.
+            Remove <strong>{field.label}</strong> from the lead form? Values already entered are kept in the database but hidden. Adding a field with its original name brings them back.
           </p>
           <div className="flex gap-2">
             <Button size="sm" variant="danger" disabled={pending} onClick={onDelete}>Remove field</Button>

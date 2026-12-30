@@ -109,7 +109,7 @@ Trellis runs on **Cloudflare Workers**, pinned next to your database in Singapor
    npm run cf:secrets
    ```
 
-**Every time you publish a change** (run both, one after the other):
+**Every time you publish a change**: if the change adds a file in `supabase/migrations`, run `npm run db:migrate` first. Then run both of these, one after the other:
 ```powershell
 npm run cf:build -- https://your-app.your-subdomain.workers.dev
 ```
@@ -152,7 +152,7 @@ That's all. No code or settings change, and the address stays the same. The paid
 Go to **Settings → Team** (Admin only).
 
 - **Add a teammate**: enter their name, email and a temporary password (or click **Generate**), then pick a role and the projects they can see. Send them the web address, email and password privately; they can change the password under **My account**.
-- **Remove access**: they are logged out on their next click and can't log in again. Their leads and history stay. **Give access** restores them.
+- **Remove access**: they are logged out on their next click and can't log in again. Their leads and history stay. **Give access** restores them. Their leads also stay in their name and nobody gets reminders for them, so set a new **Owner** on those leads.
 - **Set new password**: for a teammate who forgot theirs (see [Password resets](#password-resets)).
 - **Roles**: an **Admin** sees and manages everything. A **Member** sees all leads in the projects you add them to, and can add and edit leads and notes. A member can't delete leads or change settings.
 - If you add someone directly in the Supabase dashboard, they appear in Team as "No access" until you click **Give access**.
@@ -161,7 +161,7 @@ Go to **Settings → Team** (Admin only).
 
 - **Add a lead**: tap **+ Lead**, type the company, pick a stage, and click **Add lead**. More fields are under "More details". If a lead with the same company name or email already exists, you'll see a warning.
 - **Move a lead**: drag it on the board, use the picker under the card on a phone, or change **Stage** on the lead page.
-- **Lost**: you'll be asked for a reason. **Revive** on the lead page brings it back.
+- **Lost**: you'll be asked for a reason, and the follow-up date is cleared so the lead stops showing as overdue. **Revive** on the lead page brings it back.
 - **Follow-ups**: set **Next follow-up date** and **Next step** on the lead. **Home** shows what's overdue and due today. Use **Tomorrow**, **+3 days**, **Next week** or **Pick date** to reschedule in one tap.
 - **My leads**: there's a toggle on the board, list, dashboard and Home.
 
@@ -172,10 +172,20 @@ Go to **Settings → Team** (Admin only).
   - The owner can be an email or a name; if it isn't found, you become the owner.
   - Dates can be `2026-11-26`, `26/11/2026` or real Excel dates.
   - Amounts like `Tk. 5,000` or `50,000/-` are understood.
+  - Up to 2,000 rows per file. All rows are saved together: if the database refuses one, nothing is imported.
   - Lost rows without a reason are marked "Imported as lost (no reason given)".
   - Try `samples/sample-leads.xlsx` (20 made-up rows). Its follow-up dates count from the day the file was built; `npm run sample:xlsx` rebuilds it with fresh dates. One unknown stage and one Lost row without a reason are there on purpose, to show the warnings.
 - **Export**: **Leads → Export CSV** saves exactly what the list shows (current search, filters and sort). The file opens directly in Excel: Bangla text, ৳ and phone numbers come through correctly.
-- **Backups**: once a week (or before big changes), open each project's **Leads** page, clear the filters, and click **Export CSV**. Keep the files in Google Drive or OneDrive. The free Supabase plan has **no automatic backups**.
+- **Backups**: the free Supabase plan has **no automatic backups**, so make your own once a week (or before big changes).
+  - **The full backup** is a database dump: leads, notes, timeline, stages and settings. You need the PostgreSQL command-line tools (`pg_dump`), the same major version as your database or newer (Supabase shows it under **Project Settings → Infrastructure**). Use the `DATABASE_URL` value from `.env.local`:
+    ```powershell
+    pg_dump 'PASTE-DATABASE_URL-HERE' --schema=public --format=custom --file="$HOME\Documents\trellis-public.dump"
+    ```
+    ```powershell
+    pg_dump 'PASTE-DATABASE_URL-HERE' --data-only --table=auth.users --file="$HOME\Documents\trellis-logins.sql"
+    ```
+    The first file is the CRM's data, the second the logins it points to. Both are saved to your Documents folder and hold customer or account data: move them somewhere private (for example a private Google Drive or OneDrive folder), and never into the project folder. These commands and a restore from them have not been tested yet, so try a restore into a spare Supabase project before you rely on them.
+  - **Export CSV** (each project's **Leads** page, filters cleared) is a readable copy of the lead list only. It has **no notes and no timeline**, so it is not a full backup.
 
 ## Demo data
 
@@ -196,7 +206,7 @@ This deletes every demo project and its leads and history. Your real projects ar
 | Service | Limit | What it means and what to do |
 |---|---|---|
 | **Cloudflare Workers (Free)** | **10 ms CPU per request**; 100,000 requests a day | Trellis uses 25–120 ms per page, so Cloudflare may occasionally refuse a page with **Error 1102**. A reload usually fixes it. If it becomes regular, upgrade to Workers Paid at $5/month (see [If you see "Error 1102"](#if-you-see-error-1102)). 100,000 requests a day is far more than a small team uses. |
-| **Supabase** | **Pauses after about 7 days with no activity**; 500 MB database; no automatic backups | The 08:00 daily job counts as activity, so the project normally never pauses. If it does pause, you get an email: open supabase.com → your project → **Restore**, which takes a few minutes and keeps your data. 500 MB is room for hundreds of thousands of leads. Export CSV weekly as a backup. |
+| **Supabase** | **Pauses after about 7 days with no activity**; 500 MB database; no automatic backups | The 08:00 daily job counts as activity, so the project normally never pauses. If it does pause, you get an email: open supabase.com → your project → **Restore**, which takes a few minutes and keeps your data. 500 MB is room for hundreds of thousands of leads. Make your own [backup](#importing-and-exporting-and-backups) weekly. |
 | **Resend** | **100 emails per day, 3,000 per month**; without a domain, only to your own address | One digest per person per day is far below the limit. If you hit it, that day's emails are skipped and go out normally the next day. To email teammates, verify a domain (below). |
 | **Supabase email** | The built-in sender only emails your own Supabase account address, a few times an hour | That's why teammates get passwords from the Admin instead of invite or reset emails. Fixed by custom SMTP (below). |
 

@@ -99,6 +99,7 @@ export type Database = {
       delete_stage: { Args: { p_stage: string; p_move_to?: string | null }; Returns: undefined };
       reorder_stages: { Args: { p_project: string; p_ids: string[] }; Returns: undefined };
       reorder_custom_fields: { Args: { p_project: string; p_ids: string[] }; Returns: undefined };
+      merge_lead_custom: { Args: { p_lead: string; p_changes: Json }; Returns: undefined };
     };
     Enums: {
       user_role: UserRole;

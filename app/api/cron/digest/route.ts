@@ -14,14 +14,18 @@ function authorised(header: string | null) {
 
 // Called daily at 08:00 and 08:10 (retry) Asia/Dhaka by Supabase (pg_cron).
 // It sends "Authorization: Bearer <CRON_SECRET>". Each person gets at most one digest per day.
-// Always answers 200 with a report (sent / skipped / failed per person).
+// Answers 200 with a report (sent / skipped / failed per person), or 500 if the database could not be read.
 async function handle(request: NextRequest) {
   if (!authorised(request.headers.get("authorization"))) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const force = request.nextUrl.searchParams.get("force") === "1";
-  const report = await runDigest({ force });
-  return NextResponse.json(report);
+  try {
+    return NextResponse.json(await runDigest({ force }));
+  } catch (e) {
+    console.error("Digest failed:", (e as Error).message);
+    return NextResponse.json({ error: "could not read the database" }, { status: 500 });
+  }
 }
 
 export const GET = handle;

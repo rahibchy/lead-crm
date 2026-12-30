@@ -3,18 +3,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { CURRENCIES, slugKey } from "@/lib/format";
+import { friendlyError } from "@/lib/errors";
 import type { FieldType, StageKind } from "@/lib/database.types";
 
 export type Result = { error?: string; message?: string; id?: string };
-
-/** Turn database errors into plain sentences (our own messages start with "CRM: "). */
-function friendly(err: { message: string } | null, fallback = "Something went wrong. Please try again."): string {
-  if (!err) return fallback;
-  if (err.message.startsWith("CRM: ")) return err.message.slice(5).replace(/^./, (c) => c.toUpperCase()) + ".";
-  if (/duplicate key/i.test(err.message)) return "That name is already used in this project.";
-  if (/violates check constraint/i.test(err.message)) return "Please check the value you entered.";
-  return fallback;
-}
 
 function refresh(projectId?: string) {
   revalidatePath("/", "layout");
@@ -27,7 +19,7 @@ export async function setCurrency(currency: string): Promise<Result> {
   const { supabase } = await requireAdmin();
   if (!(CURRENCIES as readonly string[]).includes(currency)) return { error: "Pick a currency from the list." };
   const { error } = await supabase.from("app_settings").update({ currency, updated_at: new Date().toISOString() }).eq("id", 1);
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh();
   return { message: `Currency set to ${currency}.` };
 }
@@ -41,7 +33,7 @@ export async function createProject(projectName: string): Promise<Result> {
   const parsed = name(100).safeParse(projectName);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { data, error } = await supabase.from("projects").insert({ name: parsed.data }).select("id").single();
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh();
   return { message: `Project "${parsed.data}" created with the default pipeline.`, id: data.id };
 }
@@ -51,7 +43,7 @@ export async function renameProject(id: string, projectName: string): Promise<Re
   const parsed = name(100).safeParse(projectName);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { error } = await supabase.from("projects").update({ name: parsed.data }).eq("id", id);
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh(id);
   return { message: "Project renamed." };
 }
@@ -59,7 +51,7 @@ export async function renameProject(id: string, projectName: string): Promise<Re
 export async function setProjectArchived(id: string, archived: boolean): Promise<Result> {
   const { supabase } = await requireAdmin();
   const { error } = await supabase.from("projects").update({ archived }).eq("id", id);
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh(id);
   return { message: archived ? "Project archived. Its leads are kept; unarchive any time." : "Project restored." };
 }
@@ -67,7 +59,7 @@ export async function setProjectArchived(id: string, archived: boolean): Promise
 export async function deleteProject(id: string): Promise<Result> {
   const { supabase } = await requireAdmin();
   const { error } = await supabase.from("projects").delete().eq("id", id);
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh();
   return { message: "Project and all its leads deleted." };
 }
@@ -79,7 +71,7 @@ export async function renameStage(projectId: string, stageId: string, stageName:
   const parsed = name(50).safeParse(stageName);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { error } = await supabase.from("stages").update({ name: parsed.data }).eq("id", stageId).eq("project_id", projectId);
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh(projectId);
   return { message: "Stage renamed." };
 }
@@ -87,7 +79,7 @@ export async function renameStage(projectId: string, stageId: string, stageName:
 export async function reorderStages(projectId: string, ids: string[]): Promise<Result> {
   const { supabase } = await requireAdmin();
   const { error } = await supabase.rpc("reorder_stages", { p_project: projectId, p_ids: ids });
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh(projectId);
   return {};
 }
@@ -104,7 +96,7 @@ export async function addStage(projectId: string, stageName: string, kind: Stage
     .insert({ project_id: projectId, name: parsed.data, kind, position: 999 })
     .select("id")
     .single();
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
 
   // New "open" stages go after the other open stages (before Won/Lost); Won/Lost go at the end.
   const list = existing ?? [];
@@ -119,7 +111,7 @@ export async function addStage(projectId: string, stageName: string, kind: Stage
 export async function deleteStage(projectId: string, stageId: string, moveTo: string | null): Promise<Result> {
   const { supabase } = await requireAdmin();
   const { error } = await supabase.rpc("delete_stage", { p_stage: stageId, p_move_to: moveTo });
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh(projectId);
   return { message: "Stage deleted." };
 }
@@ -150,7 +142,7 @@ export async function addField(projectId: string, label: string, type: FieldType
   const { error } = await supabase
     .from("custom_fields")
     .insert({ project_id: projectId, key, label: parsed.data, type, options, position });
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh(projectId);
   return { message: `Field "${parsed.data}" added. It now appears on every lead in this project.` };
 }
@@ -165,7 +157,7 @@ export async function updateField(projectId: string, fieldId: string, label: str
     if (!patch.options.length) return { error: "A dropdown needs at least one choice." };
   }
   const { error } = await supabase.from("custom_fields").update(patch).eq("id", fieldId).eq("project_id", projectId);
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh(projectId);
   return { message: "Field saved." };
 }
@@ -173,7 +165,7 @@ export async function updateField(projectId: string, fieldId: string, label: str
 export async function reorderFields(projectId: string, ids: string[]): Promise<Result> {
   const { supabase } = await requireAdmin();
   const { error } = await supabase.rpc("reorder_custom_fields", { p_project: projectId, p_ids: ids });
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh(projectId);
   return {};
 }
@@ -181,7 +173,7 @@ export async function reorderFields(projectId: string, ids: string[]): Promise<R
 export async function deleteField(projectId: string, fieldId: string): Promise<Result> {
   const { supabase } = await requireAdmin();
   const { error } = await supabase.from("custom_fields").delete().eq("id", fieldId).eq("project_id", projectId);
-  if (error) return { error: friendly(error) };
+  if (error) return { error: friendlyError(error) };
   refresh(projectId);
   return { message: "Field removed from the lead form." };
 }
